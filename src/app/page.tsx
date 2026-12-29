@@ -89,7 +89,10 @@ export default function Home() {
         <div className="opening">
           <div className="heroText">
             <span className="label heroEyebrow">Kolkata,West Bengal</span>
-            <h1 className="heroName">ARJO GHOSH</h1>
+            <h1 className="heroName">
+              <span className="heroGreeting">I’m</span>{" "}
+              ARJO GHOSH
+            </h1>
             <p className="role heroRole">
               <span className="iam">I am</span>{" "}
               <span className="sr-only">{roles.join(", ")}</span>

@@ -3172,6 +3172,15 @@ body {
   color: var(--paper);
   text-shadow: 0 8px 34px #060a1499;
 }
+#home .heroGreeting {
+  display: block;
+  margin-bottom: 0.2em;
+  font-size: clamp(22px, 0.42em, 40px);
+  font-style: italic;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #f4d29a;
+}
 #home .heroRole {
   font-size: clamp(16px, 1.35vw, 22px);
   font-weight: 500;
