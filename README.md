@@ -1,62 +1,60 @@
-# ARJO GHOSH
+# Arjo Ghosh · Personal portfolio
 
-Arjo Ghosh’s portfolio is a Next.js App Router site built with TypeScript, React, Tailwind CSS and Three.js.
+I’m a software developer from Kolkata, currently pursuing my M.Tech in Computer Science and Engineering at IIT Bhubaneswar. I’m interested in how software makes decisions with incomplete information. That’s a thread running through my work, from mapping flood hazards to helping a driver clarify a request.
+
+[Résumé](public/Arjo-Ghosh.pdf) · [GitHub](https://github.com/ArjoGhosh12) · [LinkedIn](https://www.linkedin.com/in/arjo-ghosh-23bb72254/) · [Email](mailto:arjoghosh123@gmail.com)
+
+![Victoria Memorial illuminated at night, reflected in the water beside my contact form](docs/room-contact.jpg)
+
+## Why I chose Victoria Memorial
+
+I wanted my portfolio to feel like spending an evening in Kolkata. I also wanted to bring my interest in cinema and photography into the way I presented my engineering work.
+
+The first thing you see is a sheet of paper burning away. Behind it, Victoria Memorial catches the last light of the day. As you scroll, the sky turns pink, then violet, then deep blue. You can scroll back or use the time slider to watch the light change across the marble and water.
+
+The central arch leads into my story. I write about building websites for college events, working at CodeClouds and preparing for GATE alongside my coursework. I went from AIR 2313 in GATE CS 2025 to AIR 819 in 2026. I’ve included what changed between those attempts and what I’m studying now.
+
+Further inside, you can explore my [Recognition hall](docs/room-recognition.jpg), select a skill to see how I use it, or browse [my photographs](docs/room-photo.jpg). The film projector and globe bring together my interests in storytelling and travel. At the end, you’re back outside the Memorial at night.
+
+## Five projects I’ve featured
+
+Each case study starts with a problem I was trying to solve. I walk through the implementation, the data flow and the limits of the result.
+
+| Project | What I worked on |
+| --- | --- |
+| [Orion](https://github.com/ArjoGhosh12/ORION-Your-Personal-AI-Development-Assistant) | I built a Windows voice assistant so I could set reminders, open applications and ask about a project without leaving my editor. |
+| [FloodWatch](https://github.com/ArjoGhosh12/Flash-Flood-Prediction-System-for-Hilly-Regions-using-Multi-Source-Data-Theme) | I combined village terrain data with district-level rainfall and soil moisture in Chamoli, Uttarakhand. The [dashboard](https://flash-flood-prediction-system-for-h.vercel.app/) shows relative hazard. It can’t issue reliable emergency warnings. |
+| [VisionDrive](https://github.com/ArjoGhosh12/VisionDrive-ADAS) | I tracked road users across video frames and followed lane boundaries to place each vehicle in the context of the road. |
+| [StudyPal](https://github.com/ArjoGhosh12/StudyPal) | I built a study assistant that retrieves passages from a selected chapter, even when a student phrases a question differently from the textbook. |
+| [Ambiguity-Aware In-Car Copilot](https://github.com/ArjoGhosh12/Ambiguity-aware-copilot-backend) | I worked on natural language understanding for this team project. My part was to identify possible intentions and extract the details a driver supplied. The [simulator](https://ambiguity-aware-copilot-backend-oxt.vercel.app/) shows how the team handles ambiguity. |
+
+The 3D scenes illustrate how these projects work. For example, the [cockpit](docs/cockpit.jpg) lets you explore a scripted conversation. You can find the team’s simulator interface in the [Copilot frontend repository](https://github.com/ArjoGhosh12/Ambiguity-aware-copilot-frontend).
+
+## How I built the site
+
+I used the Next.js App Router, React, TypeScript and Tailwind CSS. The chapters live in one document, so you can link directly to sections such as `/#work` or `/#skills`.
+
+- **Light and water.** I started with a photograph that already contained the Memorial and its reflection. In [horizon.tsx](src/app/horizon.tsx), a GLSL shader replaces the sky, lights the façade and moves the reflected image with small ripples. The slider and scroll position feed the same time value.
+- **The opening sequence.** [burn.tsx](src/app/burn.tsx) uses noise to draw a moving charred edge, embers and ash. The opening plays on each home page load or refresh. You can skip it. Direct links to other chapters bypass it.
+- **The galleries.** I used SVG for the windows, columns and floor reflections in [hall.tsx](src/app/hall.tsx). Lenis and GSAP ScrollTrigger coordinate the scroll movement, chapter reveals and parallax in [ui.tsx](src/app/ui.tsx).
+- **Interactive scenes.** I used Three.js, React Three Fiber and Drei for [project models](src/app/scene.tsx), [gallery exhibits](src/app/exhibits.tsx) and [simulated traffic](src/app/traffic.tsx). Zustand shares the motion and flashlight settings. The browser remembers the flashlight setting across visits.
+
+The Memorial, [particle typography and Recognition arch](src/app/particles.tsx) share a persistent WebGL canvas. Individual exhibits mount as they enter view. I pause continuous rendering for inactive scenes and lower pixel density on smaller screens or under load. With reduced motion enabled, the intro skips and the exhibits use still images. The page also has a fallback for browsers without WebGL.
 
 ## Run locally
 
-Use Node.js 22 LTS or newer and npm. Run these commands from the repository root.
+I use Node.js 22 or newer with npm. To clone the repository and start the development server, run the following commands.
 
 ```sh
+git clone https://github.com/ArjoGhosh12/Personal-Portfolio-website.git
+cd Personal-Portfolio-website
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000) or the port printed by Next. The first build needs network access for Geist fonts. Barlow Condensed is bundled through Fontsource.
+Open [localhost:3000](http://localhost:3000) or the address Next.js prints in the terminal. The first build needs network access to fetch Geist and Geist Mono. The repository includes the images and PDF, so you can run the site without Python.
 
-## Architecture
-
-This is one scrollable document with native fragment links. See the [experience corridor](docs/room-experience.jpg), [recognition hall](docs/tablet-recognition.jpg), [cockpit](docs/cockpit.jpg), [photo gallery](docs/camera.jpg) and [night exterior](docs/pocket-night.jpg).
-
-The lockfile pins Next.js 16.5.3, React 19.3.1 and Three.js 0.187.0. The app uses TypeScript 5, Tailwind CSS 4, React Three Fiber 9.8, Drei 10.7, GSAP 3.15, Lenis, Zustand and Lucide icons. The current scene pipeline renders directly without a postprocessing pass.
-
-- `src/app/page.tsx` renders the introduction, story, education, interests and contact sections as HTML.
-- `src/app/data.ts` holds contact details, navigation, project records, skills and milestones.
-- `src/app/ui.tsx` manages navigation, project and skill selection, the flashlight and scroll effects. Zustand shares motion and flashlight state. Lenis uses the GSAP ticker. ScrollTrigger reveals headings and timeline entries.
-- `src/app/burn.tsx` plays the paper burn on each home page load and refresh. Direct links to other sections and reduced motion skip it.
-- `src/app/horizon.tsx` shades the exterior, garden lamps, water and interior vaults. The exterior is a 2.5D photo-based scene with a fixed viewpoint.
-- `src/app/particles.tsx` projects the semantic text and the Recognition arch on the same WebGL canvas.
-- `src/app/scene.tsx` and `src/app/exhibits.tsx` render the interactive models. Nearby displays load on demand. The stage closest to the viewport centre runs continuously. Reduced motion uses stills.
-- `src/app/hall.tsx` builds mirrored architectural bays, windows, floor reflections and dome ribs in SVG. ScrollTrigger drives the depth and arch masks in `globals.css`. The exterior and particle effects share a persistent canvas. Individual exhibits use separate canvases with demand rendering for inactive views. The renderer lowers pixel density on smaller devices or under load.
-- `src/app/traffic.tsx` animates two-way traffic on spline paths. The road and cockpit dialogue are illustrative simulations. Neither sends real vehicle commands.
-- `src/app/message.tsx` and `src/app/api/contact/route.ts` handle the form, private inbox and paper plane feedback after a successful write.
-
-## Edit the exhibition
-
-In `data.ts`, edit `introductions` and `interests` for chapter copy. Keep the subtitle first and put each paragraph in its own item. Experience dates and certificate fields require a supporting record. The CodeClouds links identify independent projects.
-
-Each case study carries a question, approach, architecture, ordered data flow, usage, limitations and links. The visual ID selects the model and its fallback in `public/study<ID>.webp`. Tool-specific notes live in `toolNotes`. The ten categories in `expertise` use zero-based project indexes in `work`. Update them when changing project order. Node clicks and the mobile list share a selection.
-
-For a new photograph, add the WebP and a 384px preview, then update `prints` and `collections`. The browser can cache these images for seven days. Use a new filename for an immediate replacement.
-
-## Sources and credits
-
-[Victoria Memorial Hall with its reflection at Kolkata](https://commons.wikimedia.org/wiki/File:Victoria_Memorial_Hall_with_its_reflection_at_Kolkata.jpg) by Amitabha Gupta is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The optimized WebP, relit exterior, architectural crops and their rendered adaptations are shared under that same license. Changes include compression, projection, sky replacement, colour grading, simulated lights and ripples. The photo is an architectural reference, not a personal travel photograph.
-
-The nine personal photos in `public/assets/instagram` are local, optimized copies of public posts from [@myself_arjo](https://www.instagram.com/myself_arjo/) and [@arjo_captures](https://www.instagram.com/arjo_captures/). The grid and 3D exhibits use 384px WebP previews from the `thumbs` subfolder. Full-size files load on demand. Post links, descriptions and editorial titles are stored in `src/app/data.ts`. The Memorial photo license does not cover these images.
-
-The globe uses [Natural Earth 1:110m land](https://www.naturalearthdata.com/about/terms-of-use/), public domain. The FloodWatch and Copilot images are captures of the linked applications. The 3D project illustrations are conceptual demonstrations.
-
-Experience and recognition use Arjo’s supplied information, existing portfolio records, the [résumé](public/Arjo-Ghosh.pdf) and [CipherByte projects](https://github.com/ArjoGhosh12/CBTCIP). LinkedIn required sign-in during the latest review. Unverified fields remain blank. Regenerate the résumé from its separate source with Python and ReportLab using `python scripts/resume.py`.
-
-| Project | Implementation and visual sources |
-| --- | --- |
-| Orion | [Windows assistant architecture and commands](https://github.com/ArjoGhosh12/ORION-Your-Personal-AI-Development-Assistant#readme) |
-| FloodWatch | [Model comparison and limitations](https://github.com/ArjoGhosh12/Flash-Flood-Prediction-System-for-Hilly-Regions-using-Multi-Source-Data-Theme#readme) and [dashboard capture](https://flash-flood-prediction-system-for-h.vercel.app/) |
-| VisionDrive | [Pipeline](https://github.com/ArjoGhosh12/VisionDrive-ADAS#readme) and [annotated KITTI frame](https://github.com/ArjoGhosh12/VisionDrive-ADAS/blob/HEAD/000012.jpg) saved as `public/visiondrive.jpg`. See [KITTI](https://www.cvlibs.net/datasets/kitti/) for dataset attribution. |
-| StudyPal | [Retrieval and language model configuration](https://github.com/ArjoGhosh12/StudyPal/blob/HEAD/src/main.py). The Streamlit deployment may sleep between visits. |
-| In-Car Copilot | [Team roles and architecture](https://github.com/ArjoGhosh12/Ambiguity-aware-copilot-backend#readme), [frontend](https://github.com/ArjoGhosh12/Ambiguity-aware-copilot-frontend) and [setup screen](https://ambiguity-aware-copilot-backend-oxt.vercel.app/) |
-
-## Verify and deploy
+### Checks and production preview
 
 ```sh
 npm run lint
@@ -65,12 +63,29 @@ npm run build
 npm start
 ```
 
-Check chapter links, keyboard focus, intro skip and repeat visits, reverse scrolling, all project selectors, flashlight persistence and menu Escape, résumé download, mobile navigation and reduced motion. With WebGL disabled, project stills and text should remain available. On touch screens, tap or drag to move the flashlight.
+Stop the development server first if it’s using the same port. For a visual check, I replay the intro, scroll in both directions and compare the slider with the sky. I also try the five project selectors, keyboard navigation, the mobile gallery and reduced motion.
 
-Deploy on a Node.js host with Next.js App Router support and a persistent private volume. Include the public directory and lockfile. Install with `npm ci`, build with `npm run build` and run `npm start` behind HTTPS. A static export cannot serve the contact endpoint. Configure the inbox below before accepting submissions and verify public links and the PDF on the deployed URL.
+### Contact form
 
-[Desktop preview](docs/hero.jpg) and [mobile preview](docs/mobile.jpg)
+The visible [contact form](src/app/message.tsx) submits directly to Formspree. If you fork the site, replace `FORMSPREE_FORM_ID` with your own form ID before testing submissions. The form uses the same destination during local development.
 
-## Contact form
+The repository also includes a separate [POST /api/contact route](src/app/api/contact/route.ts). The current form doesn’t call it. That route writes JSON files to `~/.arjo-portfolio/messages` by default. If you use it, set `PORTFOLIO_INBOX` to a private, writable directory on persistent storage.
 
-The Next.js server stores one JSON file per accepted submission in `~/.arjo-portfolio/messages`. Set `PORTFOLIO_INBOX` to a private, writable, persistent directory outside the web root on your host. Check this directory for messages. No notification email is sent. On ephemeral or read-only hosting, connect a persistent volume or replace the file storage before enabling submissions.
+## Where I update the portfolio
+
+| File | What I edit |
+| --- | --- |
+| [page.tsx](src/app/page.tsx) | The rotating introduction, chapter order and page markup. |
+| [data.ts](src/app/data.ts) | My story, education, experience, recognition, project links, skill notes and photo collections. The skill scores are my own estimates out of 10. Each skill category’s `work` array references projects by zero-based index. |
+| [globals.css](src/app/globals.css) | Typography, responsive layouts, lighting overlays and motion preferences. |
+| [resume.py](scripts/resume.py) | The résumé has its own source. I run `python scripts/resume.py` with ReportLab installed to regenerate the PDF. |
+| [landscape.py](scripts/landscape.py) | I run `python scripts/landscape.py` with NumPy and Pillow installed to regenerate the sky, peaks and lake textures. |
+
+Both Python scripts write to `public/` from the repository root. For gallery updates, I put the full-size WebP in `public/assets/instagram/` and a 384px preview in its `thumbs/` subfolder, then update `prints` and `collections` in `data.ts`. My [cache settings](next.config.ts) let browsers keep these images for seven days, so I use a new filename when replacing a photo.
+
+## Photography and credits
+
+- **Victoria Memorial.** I adapted [Victoria Memorial Hall with its reflection at Kolkata](https://commons.wikimedia.org/wiki/File:Victoria_Memorial_Hall_with_its_reflection_at_Kolkata.jpg) by Amitabha Gupta, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). I compressed and cropped the image, replaced the sky, adjusted the colours and added simulated lighting and ripples. I share the adapted WebP, architectural crops and rendered adaptations under the same license.
+- **Personal photography.** The nine gallery photographs come from my accounts [@myself_arjo](https://www.instagram.com/myself_arjo/) and [@arjo_captures](https://www.instagram.com/arjo_captures/). The Memorial photograph’s license doesn’t cover these images.
+- **Globe.** I used the public-domain 1:110m land dataset from [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/).
+- **Project images.** The FloodWatch and Copilot screenshots come from the linked applications. The VisionDrive illustration uses an [annotated frame](https://github.com/ArjoGhosh12/VisionDrive-ADAS/blob/HEAD/000012.jpg) from the [KITTI dataset](https://www.cvlibs.net/datasets/kitti/).
