@@ -1654,7 +1654,9 @@ h1 {
 }
 .credit strong {
   font: 600 19px "Barlow Condensed";
-  letter-spacing: 0.12em;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  text-wrap: balance;
 }
 .foot .credits {
   padding: 0;

@@ -356,7 +356,7 @@ export default function Home() {
         </div>
         <div className="foot">
           <div className="credit">
-            <strong>ARJO GHOSH</strong>
+            <strong>© 2026 Arjo Ghosh. All rights reserved.</strong>
             <details className="credits">
               <summary>Image credits</summary>
               <div>
