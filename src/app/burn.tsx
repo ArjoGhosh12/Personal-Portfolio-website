@@ -2,12 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 
 function ignite(canvas: HTMLCanvasElement, finish: () => void) {
-  const lightweight = navigator.hardwareConcurrency <= 2 ||
+  const lightweight =
+    navigator.hardwareConcurrency <= 2 ||
     document.documentElement.classList.contains("staticScene");
-  const gl = lightweight ? null : canvas.getContext("webgl2", {
-    premultipliedAlpha: false,
-    antialias: false,
-  });
+  const gl = lightweight
+    ? null
+    : canvas.getContext("webgl2", {
+        premultipliedAlpha: false,
+        antialias: false,
+      });
 
   canvas.width = Math.min(innerWidth, 1200);
   canvas.height = Math.round((canvas.width * innerHeight) / innerWidth);
@@ -38,9 +41,9 @@ function ignite(canvas: HTMLCanvasElement, finish: () => void) {
       const edge = new Path2D();
       edge.moveTo(width + 32, -32);
       for (let y = -32; y <= height + 32; y += 2) {
-        const grain = Math.sin(y * 2.31) * 2 + Math.sin(y * .18) * 4;
-        const x = width * (1.7 * t - .22 * y / height - .14);
-        edge.lineTo(x + Math.sin(y * .037) * 12 + grain, y);
+        const grain = Math.sin(y * 2.31) * 2 + Math.sin(y * 0.18) * 4;
+        const x = width * (1.7 * t - (0.22 * y) / height - 0.14);
+        edge.lineTo(x + Math.sin(y * 0.037) * 12 + grain, y);
       }
       edge.lineTo(width + 32, height + 32);
       surface!.clearRect(0, 0, width, height);
@@ -113,7 +116,11 @@ result=vec4(c,d>=0.?1.:spark+smoothstep(-.13,0.,d)*n(p*23.+t)*.45);
   let id = 0;
   function draw() {
     const now = performance.now();
-    if (elapsed > 0 || now >= deadline || document.querySelector(".sky[data-ready], .staticScene")) {
+    if (
+      elapsed > 0 ||
+      now >= deadline ||
+      document.querySelector(".sky[data-ready], .staticScene")
+    ) {
       elapsed += Math.min(80, now - last);
     }
     last = now;

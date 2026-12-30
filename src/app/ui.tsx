@@ -24,6 +24,9 @@ import {
   collections,
 } from "./data";
 import { environment, dayAt } from "./environment";
+import Diagram from "./Diagram";
+import { designs } from "./designs";
+import MemorialHover from "./MemorialHover";
 import { Burn } from "./burn";
 
 const Renderer = dynamic(() => import("./renderer"), { ssr: false });
@@ -407,6 +410,7 @@ export function Controls() {
         <span> SURVEY MODE ✦</span>
       </div>
       <Burn />
+      <MemorialHover />
       <header>
         <a href="#home" aria-label="Arjo Ghosh home" onClick={() => set(false)}>
           <svg
@@ -426,6 +430,9 @@ export function Controls() {
               {n}
             </a>
           ))}
+          <a className="recruitLink" href="/recruiter">
+            Recruiter Mode
+          </a>
         </nav>
         <div className="tools">
           <button
@@ -576,6 +583,9 @@ export function Lab() {
               <details key={label}>
                 <summary>{label}</summary>
                 <p>{text}</p>
+                {label === "Behind the Build" && (
+                  <Diagram steps={designs[idx].steps} />
+                )}
               </details>
             ))}
           </div>

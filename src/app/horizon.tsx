@@ -1,3 +1,4 @@
+import { projection } from "./projection";
 import { environment } from "./environment";
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
@@ -227,6 +228,16 @@ export function VictoriaMemorialScene() {
     u.night.value = Math.max(u.finale.value, smoothNight.current);
     u.ratio.value = size.width / Math.max(1, size.height);
     u.mouse.value.lerp(target, 1 - Math.exp(-5 * Math.min(dt, 0.05)));
+    if (environment.scroll < 1) {
+      projection.update(
+        size.width,
+        size.height,
+        u.approach.value,
+        lens,
+        u.mouse.value.x,
+        u.mouse.value.y,
+      );
+    }
     u.time.value = clock.elapsedTime;
     if (camera instanceof T.PerspectiveCamera && camera.fov !== 46 - lens * 7) {
       camera.fov = 46 - lens * 7;

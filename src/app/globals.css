@@ -3523,3 +3523,12 @@ body {
       url(/memorial.webp) center 14% / auto min(52svh, 99vw) no-repeat;
   }
 }
+
+.elevation {display:contents}
+.elevation .drawingArea{position:fixed;inset:0;overflow:hidden;pointer-events:none}.elevation svg {position:absolute;top:0;left:0;max-width:none;mask-image:radial-gradient(ellipse 35% 39% at 54% 31%,black 65%,transparent),linear-gradient(transparent,black 5%,black 54%,transparent 64%);mask-composite:intersect}
+.elevation [data-outline]{stroke-width:1.35;filter:drop-shadow(0 0 2px #f4d29a99)}
+.elevation [data-guide]{opacity:.52;stroke-width:.52;stroke-dasharray:6 2}
+.recruitLink{color:#f4d29a;white-space:nowrap}
+@media(min-width:1281px){.recruitLink{position:absolute;left:calc(100% + 1.85vw)}}
+@media(min-width:1121px) and (max-width:1280px){nav:has(.recruitLink){left:43%;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.elevation{display:none}}

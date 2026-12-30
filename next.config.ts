@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: { "/api/ask-arjo": ["./src/server/knowledge/vector-index.json"] },
   async headers() {
     return [
       {

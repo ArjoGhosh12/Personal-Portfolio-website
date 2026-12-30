@@ -1,3 +1,4 @@
+import Assistant from "./Assistant";
 import { Hall } from "./hall";
 import { MessageForm } from "./message";
 import {
@@ -85,6 +86,7 @@ export default function Home() {
   return (
     <main>
       <Controls />
+      <Assistant />
       <section id="home">
         <div className="opening">
           <div className="heroText">

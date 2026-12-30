@@ -1,0 +1,66 @@
+export const designs = [
+  {
+    slug: "orion",
+    steps: [
+      "Microphone · Hey Orion",
+      "Voice activity · faster-whisper",
+      "Local FastAPI router",
+      ["Direct command", "Groq reasoning"],
+      "Approval when required",
+      "Desktop tools · speech reply",
+    ],
+    note: "Windows speech grammar detects the wake phrase. The PySide6 interface includes a floating Dynamic Island and a dashboard. Edge TTS or local Windows speech reads replies. Registered project roots can supply code context through a local Chroma index. A custom ONNX wake detector still needs validation.",
+    file: "Readme.md",
+  },
+  {
+    slug: "floodwatch",
+    steps: [
+      ["Elevation model", "Rain + soil moisture"],
+      ["Terrain features", "District weather model"],
+      ["Village susceptibility", "District score"],
+      "Combined hazard",
+      "FastAPI · village hazards",
+      "React hazard map",
+    ],
+    note: "Two branches converge at hazard scoring. A digital elevation model (DEM) supports village-level terrain analysis. NASA GPM IMERG V07 precipitation and ERA5-Land observations supply daily and rolling features. The district score combines with local susceptibility. Docker packages the API and frontend separately. This Chamoli research prototype is not an operational emergency warning system.",
+    file: "backend/services.py",
+  },
+  {
+    slug: "visiondrive",
+    steps: [
+      "Camera or dashcam video",
+      ["YOLO11n + ByteTrack", "Lane boundaries"],
+      ["Depth + motion", "Offset + drift"],
+      ["Time to collision", "Lane departure"],
+      "Visual risk and departure warnings",
+    ],
+    note: "The KITTI-trained detector assigns object locations. ByteTrack maintains identities. Depth Anything V2 provides distance estimates and motion informs time to collision (TTC). Lane detection runs alongside the object pipeline. The visual warnings are experimental, not a certified automotive safety system.",
+    file: "realtime_adas.py",
+  },
+  {
+    slug: "studypal",
+    steps: [
+      "Class XII chapter PDF",
+      "Overlapping text passages",
+      "Sentence embeddings · Chroma",
+      "Question · diverse retrieval",
+      "LangChain · Groq model",
+      "Chapter-based answer",
+    ],
+    note: "The indexing script uses a 2,000-character chunk target with 500 characters of overlap. The Streamlit application searches the selected chapter using maximal marginal relevance (MMR). Model answers are limited by textbook coverage and retrieval quality.",
+    file: "src/main.py",
+  },
+  {
+    slug: "in-car-copilot",
+    steps: [
+      "Driver request + context",
+      ["Rule parser", "Optional LLM"],
+      "Candidate intents and entities",
+      "Clarify or confirm if uncertain",
+      "Plan · safety policy",
+      "Simulated action · verification",
+    ],
+    note: "Arjo contributed natural language understanding to the team’s Python and FastAPI backend. The React and Leaflet interface displays simulated routes. For example, a request for tea may need a destination or a break preference before planning. The policy can defer or reject an action. No real vehicle is controlled.",
+    file: "module_10_integration/agent.py",
+  },
+];

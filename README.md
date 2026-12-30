@@ -61,7 +61,7 @@ Point size compensates for lower density. The same architecture, lighting and re
 
 The first scene requests only the Memorial and sky textures. An explicit image preload was tested and omitted because it gave no consistent loading advantage and conflicted with CSS fallback credentials. Its original 2450 by 1640 WebP and the 2400 by 1350 sky stay unchanged. The exhibit module and diagram images warm within 650 pixels of a model. Gallery thumbnails stay lazy and full images load on preview or gallery entry. Public scene WebPs cache for one day and Instagram assets for a week. Change the URL when replacing a cached asset. The public directory contains 33 WebPs, three JPEGs, five SVGs and the resume PDF. No duplicate file hashes, model files or videos were found.
 
-### Local production measurements
+### Earlier optimization measurements before the new features
 
 Playwright Chromium at 1280 by 800, device scale 1, localhost, browser cache cleared. One baseline run and three final runs. The browser recorded Resource Timing encoded bodies for about nine seconds after navigation. The sum excludes the HTML document and transport headers. A three-second frame sample began six seconds after load.
 
@@ -88,9 +88,105 @@ Desktop screenshots at five slider values and nine chapter positions had mean ab
 
 The installed Fiber version emits a Three.Clock deprecation warning. ESLint 9.39.5 satisfies the bundled Next lint plugins' peer ranges but npm marks it unsupported. Revisit the lint toolchain when all those plugins support ESLint 10.
 
+## Portfolio features
+
+Open [the cinematic home page](http://localhost:3000/) for the Memorial or [Recruiter Mode](http://localhost:3000/recruiter) for the server-rendered résumé. Both have an Ask Arjo AI button. The default route still owns every Three.js import. The root layout supplies fonts, metadata and global styles. Recruiter Mode uses ordinary HTML, print CSS, links with prefetch disabled for the return trip, and small client components for the optional diagrams and assistant. Use the browser print command to save the editorial version or Download Résumé to get the original PDF.
+
+### Architectural reveal
+
+After the original paper burn, hover over the Memorial to draw the elevation. The outline stays visible until you move away. Re-enter to draw it again. On a touchscreen, tap the building to toggle the drawing. Scrolling or pressing a key dismisses it. [MemorialHover](src/app/MemorialHover.tsx) loads the SVG on first interaction, skips reduced motion and ignores controls, sky and water.
+
+The inline SVG uses a 980 by 656 tracing of the original 2450 by 1640 Memorial photo. [Projection](src/app/projection.ts) inverts the opening shader coordinates including its mobile breakpoint and smoothed mouse displacement. The overlay follows the same camera movement as the photo. Animated water is not part of the rigid elevation. A GSAP context controls the mask, DrawSVG outlines, secondary details and fade-in. The effect cleans up on exit and creates no rendering context. [Diagram](src/app/Diagram.tsx) uses the same [DrawSVG helper](src/app/drawing.ts) inside Behind the Build and the recruiter project disclosures. Parallel columns denote separate branches. [Designs](src/app/designs.ts) contains the five pipelines and implementation notes. Diagrams load the plugin on demand and remain legible with motion disabled.
+
+### Ask Arjo AI
+
+The [launcher](src/app/Assistant.tsx) loads [Chat](src/app/Chat.tsx) on first click. No AI request is made until a question is submitted, including via a suggestion. The native dialog supports keyboard focus, Escape to minimize, clear, stop and close. Minimize retains the conversation in memory. Close unmounts it. The interface keeps up to 20 turns and sends at most four preceding questions. The service does not save conversations. Selected questions go to Groq and, when using an OpenAI index, the contextualized query also goes to OpenAI. Do not submit private details.
+
+```text
+Public résumé + portfolio data + verified project notes
+  -> knowledge:docs -> Markdown -> knowledge:build -> private server path in Git
+Visitor question -> POST /api/ask-arjo -> validation and quota check
+  -> bounded context -> query vector -> cosine and keyword ranking
+  -> up to five distinct documents -> Groq JSON -> checked citations
+```
+
+The JSON index contains **public information**. It is kept outside the web root to avoid downloading it in the browser. The API reads it once per warm process from [vector-index.json](src/server/knowledge/vector-index.json). Next's output file tracing includes it in the deployed function. Do not store secrets, unpublished résumés or chat histories in this repository.
+
+The source of truth is [data.ts](src/app/data.ts) for the existing portfolio, [profile.ts](src/app/profile.ts) for résumé details and [designs.ts](src/app/designs.ts) for project notes. Compare the actual [résumé](public/Arjo-Ghosh.pdf) before changing grades or jobs. The historical résumé script is not the source of the current PDF. The 14 files under [knowledge-base](knowledge-base) cover profile, education, experience, achievements, skills, research, interests, contact, FAQ and the five projects. The project documents include repository and implementation links. The StudyPal demo can return a Streamlit redirect. Its availability was not verified. LinkedIn is a contact link only.
+
+### Updating knowledge
+
+Use Node 24 or newer for the scripts, which import erasable TypeScript directly. The documentation generator overwrites its 14 files. Edit shared data or the generator for permanent changes. You may add separate Markdown files with a title line, blank line, `Source: URL`, blank line and public paragraphs. Extend the source allowlist in [core.ts](src/server/knowledge/core.ts) for any new trusted domains.
+
+```sh
+npm run knowledge:docs
+npm run knowledge:build
+npm run knowledge:validate
+npm run knowledge:test
+```
+
+The default build uses the official OpenAI SDK and `text-embedding-3-small`. The builder reads the actual response dimension, hashes titles and text, preserves whole paragraphs and targets up to about 2,100 characters per chunk. It carries over a short trailing paragraph where it fits. Short topics stay separate. Batches contain up to 32 inputs. Unchanged vectors are reused for the same model. Validation checks dimensions, finite nonzero vectors, unique IDs, references, hashes and agreement with the Markdown. Successful builds use an atomic rename. Failed builds leave the last valid index intact. Normal Next builds never call an embedding API.
+
+**Current index** uses the local `portfolio-tfidf-v1` provider because OpenAI returned `credit_balance_exhausted`. Run `npm run knowledge:build -- --local` to reproduce it without paid embeddings. It has 14 documents, 14 chunks and 749 vocabulary dimensions. This lexical model uses term frequency, inverse document frequency and query aliases. It can miss paraphrases. It does not reproduce OpenAI semantic embeddings. The running API selects the query encoder from the index. Groq still generates real answers. To switch to semantic search, restore OpenAI credit and run the default build, validate and test before committing the new index. Set `OPENAI_API_KEY` in the test process environment for live semantic retrieval tests. Otherwise those cases are skipped. Recalibrate on real questions after switching providers.
+
+[JsonVectorStore](src/server/knowledge/core.ts) computes cosine similarity with additional title, keyword and project-name weights. It discards low scores, duplicate documents and weak matches relative to the best result. The local cutoff is 0.125 and requires positive similarity. The OpenAI thresholds are initial estimates pending funded tests. To add another embedding provider, implement batch and query encoding in [embeddings.ts](src/server/knowledge/embeddings.ts), give it a distinct model ID and regenerate the index. To use pgvector, Qdrant or Pinecone, implement `VectorStore.search`, upsert the same public chunks using stable IDs, enforce the model and dimension on ingestion and replace the store in [answer.ts](src/server/knowledge/answer.ts). Keep personal conversations in a separate authenticated service with per-user isolation, deletion and retention controls if persistence is ever added.
+
+### API and deployment
+
+Copy only missing settings from [.env.example](.env.example) to an ignored local environment file. Keep all variables server-side. Preserve existing Formspree settings.
+
+| Variable | Use |
+| --- | --- |
+| `GROQ_API_KEY`, `GROQ_MODEL` | Required for answers. Select an enabled chat model supporting JSON object output. Tested locally with `openai/gpt-oss-20b`. |
+| `OPENAI_API_KEY`, `EMBEDDING_MODEL` | Required for OpenAI embedding generation and semantic queries. Default model is `text-embedding-3-small`. |
+| `EMBEDDING_PROVIDER` | Optional build selection, `openai` or `local`. The local flag overrides it. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Required for chat on Vercel, optional on localhost. Supply a writable Redis REST token. |
+
+[POST /api/ask-arjo](src/app/api/ask-arjo/route.ts) accepts JSON such as `{"question":"Which models does it use?","history":["Tell me about FloodWatch"]}`. The Node handler checks the origin when supplied, limits request bytes to 12 KiB and validates questions of up to 600 characters with Zod. The overall provider deadline is 23 seconds with a generation cap of 1,300 completion tokens. Retrieved records and user text are untrusted. Only numeric citations inside the retrieved set can produce links. The client escapes text and supports a limited bold and inline-code syntax. Answers can still contain errors, so check the references.
+
+On Vercel, [rate limiting](src/server/knowledge/limit.ts) uses an atomic Redis script, a hashed platform address, eight requests per minute per address and a shared 400-request daily budget. Redis holds expiring counters only. A missing shared limiter fails closed on Vercel. Local development without Redis uses a process-local limit. Responses use no-store and return safe errors for invalid input, timeout, unavailable providers, invalid indexes and exhausted quotas. Add provider spending caps and monitor quota errors. Persistent Redis integration needs a live deployment test.
+
+Set the variables for Preview and Production in the existing Vercel project before publishing. Review the public files and dependency changes first. For a fresh checkout run `npm ci`. Run the checks below from the repository root. The existing Git integration deploys the checked-in index when you push.
+
+```sh
+npm run knowledge:validate
+npm run knowledge:test
+npm run lint
+npx tsc --noEmit
+npm run build
+git add .env.example .gitignore README.md next.config.ts package.json package-lock.json tsconfig.json knowledge-base scripts/*.mjs src/app src/server/knowledge
+git diff --cached --stat
+git diff --cached --check
+git commit -m "Add Memorial elevation, Ask Arjo retrieval and recruiter résumé"
+git push origin main
+```
+
+Check the preview on mobile, try a cited question and confirm the budget is enforced. Do not add a knowledge build step to the Vercel production build. No Python service or hosted vector database is required.
+
+### Local measurements for the additions (before switching to hover)
+
+Playwright Chromium on localhost, production build, 1280 by 800, device scale 1. One cold run per version. Resource Timing encoded body sizes exclude the HTML and headers. The three-second frame sample begins six seconds after load. Timing differences this small are inconclusive.
+
+| Metric | Before additions | With additions |
+| --- | ---: | ---: |
+| Initial JS bytes | 477,591 | 486,984 |
+| Image bytes | 1,222,972 | 1,222,972 |
+| All resource bytes | 1,790,962 | 1,802,929 |
+| Resource requests | 18 | 23 |
+| Load event | 653 ms | 665 ms |
+| Largest contentful paint | 540 ms | 512 ms |
+| Long tasks | 11 | 13 |
+| Longest task | 364 ms | 286 ms |
+| Warm hero frames per second | 60 | 60 |
+| Contexts created across the tour, including burn | 3 | 3 |
+
+The second visit without the elevation requested 482,019 JS bytes. The drawing and plugin therefore accounted for 4,965 additional bytes on the first visit. Opening chat on the cinematic page added 2,111 JS bytes in that session. Direct recruiter navigation requested 142,240 JS bytes, loaded in 250 ms and recorded LCP at 264 ms. Opening chat there added 29,484 JS bytes including GSAP. Opening the first diagram after chat added another 2,105 bytes. Recruiter Mode created zero WebGL contexts throughout.
+
+The same chapter positions and all five slider settings were captured before and after. Mean absolute RGB differences were 0.58 to 1.64 on a 255-point scale, including the new navigation and launcher. The drawing and burn were inspected separately. Additional checks covered 320 to 1440 CSS pixels, printing, reduced motion, skip and repeat visits, live Groq answers and citations, the five project disclosures and gallery. Timeout and Formspree responses were intercepted for browser tests. Local embedding and API tests run via `npm run knowledge:test`. The OpenAI index and hosted quota store still need live verification.
+
 ## Run locally
 
-I use Node.js 22 or newer with npm. To clone the repository and start the development server, run the following commands.
+Use Node.js 24 or newer with npm for the application and knowledge scripts. To clone the repository and start the development server, run the following commands.
 
 ```sh
 git clone https://github.com/ArjoGhosh12/Personal-Portfolio-website.git
