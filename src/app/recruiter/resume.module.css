@@ -89,6 +89,9 @@
     border: 1px solid var(--line);
     border-radius: 8px;
   }
+  .resume article.entry:not(:last-child) {
+    margin-bottom: 12px;
+  }
   .resume article.entry:focus-within {
     border-color: #997543;
   }
