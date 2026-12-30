@@ -2783,9 +2783,23 @@ figcaption p + p {
   color: #c0c9d1;
 }
 #interests .photoSource {
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 12px 0 0;
+  color: #c0c9d1;
   font-size: 14px;
+  gap: 4px 8px;
+}
+#interests .photoSource a {
   gap: 6px;
+  color: #f4d29a;
+  white-space: nowrap;
+}
+#interests .photoSource a:hover {
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 #interests .frame {
   background: transparent;

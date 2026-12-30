@@ -32,7 +32,7 @@ export default function Assistant({ inline = false }: { inline?: boolean }) {
           <path d="M3 30h30M6 27h24M8 26V16h20v10M5 16h26M9 14Q10 6 18 5Q26 6 27 14M18 1v4M12 18v8m12-8v8M15 27v-4a3 3 0 016 0v4" />
           <path d="m18 8 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="currentColor" />
         </svg>
-        <span>{inline ? "Ask Arjo AI" : "AI"}</span>
+        <span>Ask Arjo AI</span>
       </button>
       {mode !== "closed" && (
         <Suspense

@@ -851,12 +851,21 @@ export function PrintViewer({
             <button className="viewPrints" onClick={() => show(0)}>
               Enter photo gallery <ArrowUpRight size={16} />
             </button>
-            <a
-              className="photoSource"
-              href="https://www.instagram.com/arjo_captures/"
-            >
-              @arjo_captures <ArrowUpRight size={16} />
-            </a>
+            <div className="photoSource">
+              You can view more at
+              <a
+                href="https://www.instagram.com/arjo_captures/"
+                aria-label="@arjo_captures on Instagram"
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4.25" />
+                  <circle cx="17.5" cy="6.5" r="1.15" fill="currentColor" stroke="none" />
+                </svg>
+                @arjo_captures
+              </a>
+            </div>
           </>
         ) : (
           <>
