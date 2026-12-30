@@ -1,6 +1,14 @@
 import Header from "./Header";
 import Elevation from "../MemorialElevation";
-import { Download, Mail } from "lucide-react";
+import {
+  Download,
+  Mail,
+  Mic,
+  Waves,
+  ScanEye,
+  BookOpen,
+  Car,
+} from "lucide-react";
 import Link from "next/link";
 import {
   contact,
@@ -16,6 +24,10 @@ import {
 import { chapters } from "../data";
 import Diagram from "../Diagram";
 import s from "./resume.module.css";
+
+const projectIcons = [Mic, Waves, ScanEye, BookOpen, Car];
+const projectId = (name: string) =>
+  "project-" + name.toLowerCase().replaceAll(" ", "-");
 
 export const metadata = {
   title: "Arjo Ghosh · Recruiter Mode",
@@ -99,10 +111,37 @@ export default function Recruiter() {
         </ul>
       </div>
       <div className={s.chapter}>
-        <h2 id="work">Selected projects</h2>
+        <div id="work" className={s.projectColumn}>
+          <div className={s.projectGuide}>
+            <h2>Selected projects</h2>
+            <div
+              className={s.projectIndex}
+              role="navigation"
+              aria-label="Jump to project"
+            >
+              {projects.map((project, i) => {
+                const Icon = projectIcons[i];
+                return (
+                  <a key={project.name} href={"#" + projectId(project.name)}>
+                    <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
+                    <span>
+                      {project.name}
+                      <small>{project.title}</small>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </div>
         <div>
           {projects.map((p, i) => (
-            <article key={p.name} className={s.entry}>
+            <article
+              id={projectId(p.name)}
+              tabIndex={-1}
+              key={p.name}
+              className={s.entry}
+            >
               <h3>{p.name}</h3>
               <p className={s.gold}>{p.stack}</p>
               <p>{p.problem}</p>

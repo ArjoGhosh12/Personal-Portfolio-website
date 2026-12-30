@@ -300,6 +300,71 @@
 .back {
   margin-top: 28px;
 }
+.projectIndex {
+  display: none;
+}
+.projectColumn,
+.resume article.entry {
+  scroll-margin-top: 100px;
+}
+@media screen and (min-width: 851px) {
+  .projectColumn {
+    align-self: stretch;
+  }
+  .projectIndex {
+    display: grid;
+    margin-top: 24px;
+  }
+  .projectIndex a {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 11px 0;
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--paper);
+    font-weight: 600;
+    position: relative;
+  }
+  .projectIndex a:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 43px;
+    bottom: -11px;
+    left: 16px;
+    width: 1px;
+    background: #d8c9b4;
+  }
+  .projectIndex svg {
+    box-sizing: content-box;
+    padding: 6px;
+    border: 1px solid #d8c9b4;
+    border-radius: 50%;
+    color: var(--gold);
+  }
+  .projectIndex small {
+    display: block;
+    margin-top: 3px;
+    font: 400 13px/1.4 var(--font-geist-sans);
+    letter-spacing: normal;
+    text-transform: none;
+    color: #526173;
+  }
+  .projectIndex a:is(:hover, :focus-visible) svg {
+    background: var(--paper);
+    color: #e8c695;
+  }
+  .resume article.entry:target {
+    border-color: var(--gold);
+  }
+}
+@media screen and (min-width: 851px) and (min-height: 680px) {
+  .projectGuide {
+    position: sticky;
+    top: 100px;
+  }
+}
 @media screen and (max-width: 850px) {
   .engraving {
     display: none;
