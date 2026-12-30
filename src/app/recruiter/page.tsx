@@ -1,4 +1,4 @@
-import RecruiterSwitch from "../RecruiterSwitch";
+import Header from "./Header";
 import Elevation from "../MemorialElevation";
 import { Download, Mail } from "lucide-react";
 import Link from "next/link";
@@ -11,8 +11,9 @@ import {
   designs,
   skillGroups,
   honours,
+  interests,
 } from "../profile";
-import Assistant from "../Assistant";
+import { chapters } from "../data";
 import Diagram from "../Diagram";
 import s from "./resume.module.css";
 
@@ -38,12 +39,10 @@ function Contact() {
 export default function Recruiter() {
   return (
     <main className={s.resume}>
-      <div className={s.mast}>
-        <RecruiterSwitch enabled />
-        <Assistant inline />
-      </div>
-      <div className={s.intro}>
+      <Header labels={chapters.slice(0, -1)} />
+      <div className={s.intro} id="cv-about">
         <div>
+          <span className={s.kicker}>Curriculum vitae</span>
           <h1>{profile.name}</h1>
           <p className={s.role}>{profile.role}</p>
           <p className={s.summary}>{profile.summary}</p>
@@ -61,7 +60,7 @@ export default function Recruiter() {
       </div>
       <Contact />
       <div className={s.chapter}>
-        <h2>Education</h2>
+        <h2 id="journey">Education</h2>
         <div>
           {education.map((e) => (
             <div className={s.entry} key={e.degree}>
@@ -75,7 +74,7 @@ export default function Recruiter() {
       </div>
       {["Experience", "Leadership"].map((label, i) => (
         <div key={label} className={s.chapter}>
-          <h2>{label}</h2>
+          <h2 id={label.toLowerCase()}>{label}</h2>
           <div>
             {roles.slice(i ? 2 : 0, i ? 3 : 2).map((r) => (
               <div className={s.entry} key={r.company}>
@@ -89,18 +88,16 @@ export default function Recruiter() {
         </div>
       ))}
       <div className={s.chapter}>
-        <h2 id="skills">Technical skills</h2>
-        <dl>
-          {skillGroups.map((g) => (
-            <div key={g.name}>
-              <dt>{g.name}</dt>
-              <dd>{g.tools.join(", ")}</dd>
-            </div>
+        <h2 id="recognition">Achievements &amp; recognition</h2>
+        <ul>
+          <li className={s.ranks}>{profile.gate}</li>
+          {honours.map((h) => (
+            <li key={h}>{h}</li>
           ))}
-        </dl>
+        </ul>
       </div>
       <div className={s.chapter}>
-        <h2>Selected projects</h2>
+        <h2 id="work">Selected projects</h2>
         <div>
           {projects.map((p, i) => (
             <article key={p.name} className={s.entry}>
@@ -141,13 +138,28 @@ export default function Recruiter() {
         </div>
       </div>
       <div className={s.chapter}>
-        <h2 id="recognition">Achievements &amp; recognition</h2>
-        <ul>
-          <li className={s.ranks}>{profile.gate}</li>
-          {honours.map((h) => (
-            <li key={h}>{h}</li>
+        <h2 id="skills">Technical skills</h2>
+        <dl>
+          {skillGroups.map((g) => (
+            <div key={g.name}>
+              <dt>{g.name}</dt>
+              <dd>{g.tools.join(", ")}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
+      </div>
+      <div className={s.chapter}>
+        <h2 id="interests">Interests</h2>
+        <div>
+          {interests.map(([title, first, second]) => (
+            <div key={title} className={s.entry}>
+              <h3>{title}</h3>
+              <p>
+                {first} {second}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
       <div className={s.chapter}>
         <h2>Contact</h2>

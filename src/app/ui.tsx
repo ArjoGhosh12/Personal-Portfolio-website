@@ -27,6 +27,7 @@ import { environment, dayAt } from "./environment";
 import Diagram from "./Diagram";
 import { designs } from "./designs";
 import MemorialHover from "./MemorialHover";
+import PortfolioMark from "./PortfolioMark";
 import RecruiterSwitch from "./RecruiterSwitch";
 import { Burn } from "./burn";
 
@@ -414,16 +415,7 @@ export function Controls() {
       <MemorialHover />
       <header>
         <a href="#home" aria-label="Arjo Ghosh home" onClick={() => set(false)}>
-          <svg
-            width="53"
-            height="40"
-            viewBox="0 0 64 44"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="6"
-          >
-            <path d="M4 40 22 6l15 31H19M57 11a16 16 0 1 0 1 13H46" />
-          </svg>
+          <PortfolioMark />
         </a>
         <nav id="links" className={open ? "open" : ""}>
           {chapters.slice(0, -1).map((n) => (
