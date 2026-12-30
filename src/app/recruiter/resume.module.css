@@ -1,12 +1,26 @@
 .resume {
   counter-reset: chapter;
-  width: min(1120px, 90%);
+  --gutter: max(5vw, (100vw - 1120px) / 2);
   margin: 0 auto;
-  padding: 76px 0 72px;
+  padding: 76px var(--gutter) 72px;
   line-height: 1.62;
   font-size: 16px;
-  color: #dae0e7;
+  background: #faf9f5;
+  color: #344255;
+  --paper: #122237;
+  --gold: #795324;
+  --line: #d6d8d9;
+}
+.hero,
+.mast {
+  --paper: #f2ede3;
   --gold: #e8c695;
+  color: #dae0e7;
+}
+.hero {
+  background: #0c1625;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 0 var(--gutter) 46px;
   overflow-wrap: anywhere;
 }
 .links,
@@ -21,7 +35,7 @@
   font-size: 14px;
 }
 .mast {
-  border-bottom: 3px double #e8c69555;
+  border-bottom: 1px solid #e8c69545;
   overflow-wrap: normal;
 }
 .resume h2,
@@ -45,18 +59,8 @@
   background: currentColor;
 }
 @media screen {
-  .engraving {
-    filter: drop-shadow(0 0 14px #d5a96f40);
-  }
-  .intro {
-    background: radial-gradient(
-      ellipse 32% 56% at 81% 54%,
-      #e8c6950e,
-      transparent
-    );
-  }
   .resume .entry:has(time) {
-    border-left: 1px solid #e8c69550;
+    border-left: 1px solid #cbb58f;
     padding-left: 22px;
     position: relative;
   }
@@ -74,9 +78,39 @@
   .resume h2 {
     text-wrap: balance;
   }
-  .resume .chapter {
-    border-image: linear-gradient(to right, #e8c69580, #ffffff26 28%, #ffffff26)
-      1;
+  .hero + .chapter {
+    border: 0;
+    margin-top: 0;
+    padding-top: 44px;
+  }
+  .resume article.entry {
+    background: white;
+    padding: clamp(18px, 2.3vw, 30px);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .resume article.entry:focus-within {
+    border-color: #997543;
+  }
+  .resume .chapter a:hover {
+    color: var(--paper);
+    text-decoration-color: currentColor;
+  }
+  .resume .chapter a {
+    text-decoration-color: #79532466;
+  }
+  .resume .chapter h2 {
+    color: var(--paper);
+  }
+  .resume .chapter h2::before {
+    color: var(--gold);
+  }
+  .resume .chapter a[download] {
+    color: white;
+    background: #14253b;
+  }
+  .resume .chapter a[download]:hover {
+    background: #28425e;
   }
 }
 .intro {
@@ -107,7 +141,7 @@
   margin: 0;
 }
 .resume h1 {
-  font-size: clamp(54px, 7vw, 90px);
+  font-size: clamp(46px, 6vw, 76px);
 }
 .role {
   color: var(--gold);
@@ -144,7 +178,7 @@
     display: block;
     width: 72px;
     margin-bottom: 10px;
-    background: linear-gradient(#e8c69588, #e8c69588) right center/44px 1px
+    background: linear-gradient(#ad9063, #ad9063) right center/44px 1px
       no-repeat;
     font: 12px/1.2 var(--font-geist-mono);
     letter-spacing: 0.08em;
@@ -154,7 +188,7 @@
     color: var(--gold);
   }
   .resume dl div + div {
-    border-top: 1px solid #ffffff12;
+    border-top: 1px solid var(--line);
     padding-top: 10px;
   }
   .back {
@@ -218,7 +252,7 @@
   float: right;
   margin: 4px 0 6px 14px;
   font: 13px/1.5 var(--font-geist-mono);
-  color: #b4bfce;
+  color: #526173;
 }
 .resume dl div {
   display: grid;
@@ -289,7 +323,7 @@
 }
 @media (max-width: 560px) {
   .resume {
-    width: 88%;
+    --gutter: 6vw;
     padding-top: 76px;
   }
   .mast {
@@ -312,7 +346,15 @@
     background: white;
     color: #111;
   }
+  .hero {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: #111;
+    --gold: #674729;
+  }
   .resume {
+    background: white;
     width: 100%;
     font:
       10pt/1.35 Georgia,
@@ -408,5 +450,32 @@
   }
   .links a + a {
     margin-left: 8pt;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0.35;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .entry,
+    .chapter > h2,
+    .chapter > dl,
+    .chapter > ul {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry-crossing 0px entry-crossing 96px;
+    }
+    .chapter:focus-within > *,
+    .entry:focus-within {
+      animation: none;
+    }
   }
 }

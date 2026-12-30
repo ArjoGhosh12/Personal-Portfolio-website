@@ -40,25 +40,27 @@ export default function Recruiter() {
   return (
     <main className={s.resume}>
       <Header labels={chapters.slice(0, -1)} />
-      <div className={s.intro} id="cv-about">
-        <div>
-          <span className={s.kicker}>Curriculum vitae</span>
-          <h1>{profile.name}</h1>
-          <p className={s.role}>{profile.role}</p>
-          <p className={s.summary}>{profile.summary}</p>
+      <div className={s.hero}>
+        <div className={s.intro} id="cv-about">
+          <div>
+            <span className={s.kicker}>Curriculum vitae</span>
+            <h1>{profile.name}</h1>
+            <p className={s.role}>{profile.role}</p>
+            <p className={s.summary}>{profile.summary}</p>
+          </div>
+          <svg
+            className={s.engraving}
+            viewBox="224 12 618 326"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            aria-hidden="true"
+          >
+            <Elevation />
+          </svg>
         </div>
-        <svg
-          className={s.engraving}
-          viewBox="224 12 618 326"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          aria-hidden="true"
-        >
-          <Elevation />
-        </svg>
+        <Contact />
       </div>
-      <Contact />
       <div className={s.chapter}>
         <h2 id="journey">Education</h2>
         <div>
