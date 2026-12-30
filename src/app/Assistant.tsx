@@ -2,7 +2,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import styles from "./assistant.module.css";
 const Chat = lazy(() => import("./Chat"));
-export default function Assistant({ inline = false }: { inline?: boolean }) {
+export default function Assistant({
+  inline = false,
+  professional = false,
+}: {
+  inline?: boolean;
+  professional?: boolean;
+}) {
+  const label = "Ask Orion AI";
   const [mode, set] = useState<"closed" | "open" | "minimized">("closed");
   const launcher = useRef<HTMLButtonElement>(null);
   const restore = useRef(false);
@@ -15,7 +22,7 @@ export default function Assistant({ inline = false }: { inline?: boolean }) {
       <button
         type="button"
         ref={launcher}
-        aria-label="Ask Orion AI"
+        aria-label={label}
         aria-haspopup="dialog"
         aria-expanded={mode === "open"}
         className={inline ? styles.inline : styles.launch}
@@ -32,7 +39,7 @@ export default function Assistant({ inline = false }: { inline?: boolean }) {
           <path d="M3 30h30M6 27h24M8 26V16h20v10M5 16h26M9 14Q10 6 18 5Q26 6 27 14M18 1v4M12 18v8m12-8v8M15 27v-4a3 3 0 016 0v4" />
           <path d="m18 8 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="currentColor" />
         </svg>
-        <span>Ask Orion AI</span>
+        <span>{label}</span>
       </button>
       {mode !== "closed" && (
         <Suspense
@@ -43,6 +50,7 @@ export default function Assistant({ inline = false }: { inline?: boolean }) {
           }
         >
           <Chat
+            professional={professional}
             open={mode === "open"}
             finish={(next) => {
               set(next);

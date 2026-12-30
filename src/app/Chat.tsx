@@ -40,13 +40,26 @@ function Prose({ text }: { text: string }) {
     </div>
   );
 }
+const recruiterQuestions = [
+  "What is Arjo’s academic background?",
+  "Summarise his software engineering experience.",
+  "Which projects demonstrate his AI/ML experience?",
+  "Explain the architecture of FloodWatch.",
+  "What technologies does Arjo work with?",
+  "What are his research interests?",
+  "Where can I download his résumé?",
+  "How can I contact him?",
+];
 export default function Chat({
+  professional = false,
   open,
   finish,
 }: {
+  professional?: boolean;
   open: boolean;
   finish: (mode: "closed" | "minimized") => void;
 }) {
+  const assistant = "Orion AI";
   const dialog = useRef<HTMLDialogElement>(null),
     log = useRef<HTMLDivElement>(null),
     field = useRef<HTMLInputElement>(null);
@@ -163,7 +176,7 @@ export default function Chat({
           ...previous,
           {
             question: q,
-            error: "Unable to reach Orion AI. Please try again.",
+            error: "Unable to reach " + assistant + ". Please try again.",
           },
         ]);
     } finally {
@@ -187,8 +200,12 @@ export default function Chat({
     >
       <div className={styles.top}>
         <div>
-          <strong id="askTitle">Orion AI</strong>
-          <p>Explore my work through conversation.</p>
+          <strong id="askTitle">{assistant}</strong>
+          <p>
+            {professional
+              ? "Academic and professional profile"
+              : "Explore my work through conversation."}
+          </p>
         </div>
         <button aria-label="Minimize" onClick={() => dismiss("minimized")}>
           −
@@ -202,13 +219,19 @@ export default function Chat({
       </div>
       <div ref={log} className={styles.log} role="log" aria-live="polite">
         <p>
-          Welcome. I’m Orion AI, Arjo’s portfolio assistant. Explore his academic
-          journey, technical experience, engineering projects and research
-          interests through conversation.
+          {professional ? (
+            "Welcome to Orion AI. This assistant provides information about Arjo Ghosh’s academic qualifications, professional experience, engineering projects and technical interests, based on his verified portfolio knowledge."
+          ) : (
+            <>
+              Welcome. I’m Orion AI, Arjo’s portfolio assistant. Explore his
+              academic journey, technical experience, engineering projects and
+              research interests through conversation.
+            </>
+          )}
         </p>
         {!turns.length && (
           <div className={styles.prompts}>
-            {suggestions.map((q) => (
+            {(professional ? recruiterQuestions : suggestions).map((q) => (
               <button key={q} onClick={() => ask(q)}>
                 {q}
               </button>
@@ -219,7 +242,7 @@ export default function Chat({
           <div className={styles.turn} key={i}>
             <b>You</b>
             <p>{turn.question}</p>
-            <b>Orion AI</b>
+            <b>{assistant}</b>
             {turn.answer ? (
               <Prose text={turn.answer} />
             ) : (

@@ -3553,3 +3553,46 @@ body {
   :is(#links, #resume-links):has([role="switch"]) { font-size: 13px; }
 }
 @media(prefers-reduced-motion:reduce){.elevation{display:none}}
+
+/* Academic record within the cinematic journey */
+#journey #education {
+  scroll-margin-top: 104px;
+  margin-top: clamp(64px, 9vw, 140px);
+}
+#education .academicRow {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  gap: 8%;
+  padding: clamp(24px, 3vw, 48px) 0;
+  border-top: 1px solid var(--line);
+}
+.academicRow h3 {
+  font: 400 clamp(25px, 2.4vw, 40px)/1.16 Georgia, serif;
+  letter-spacing: -0.025em;
+  margin: 12px 0 0;
+}
+.academicRow h4 {
+  font: 500 clamp(17px, 1.4vw, 22px)/1.4 var(--font-geist-sans), sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.academicRow strong {
+  display: block;
+  color: #f4d29a;
+  margin: 8px 0;
+  font-weight: 500;
+}
+.academicRow p {
+  color: #bfcbda;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.academicRow p + h4 {
+  margin-top: 24px;
+}
+@media (max-width: 760px) {
+  #education .academicRow {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

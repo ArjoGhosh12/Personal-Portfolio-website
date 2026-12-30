@@ -1,3 +1,9 @@
+import {
+  education,
+  schoolSubjects,
+  schoolQualifications,
+  icseResult,
+} from "./profile";
 import Assistant from "./Assistant";
 import { Hall } from "./hall";
 import { MessageForm } from "./message";
@@ -162,7 +168,7 @@ export default function Home() {
               </div>
             </div>
           ))}
-          <a href="#journey">
+          <a href="#education">
             Explore my education <ArrowDown size={16} />
           </a>
         </div>
@@ -183,6 +189,38 @@ export default function Home() {
             </div>
           ))}
         </div>
+        <section id="education" aria-labelledby="education-title">
+          <h2 id="education-title">
+            <span>Education</span>
+          </h2>
+          {education.map((entry, index) => (
+            <div className="academicRow" key={entry.school}>
+              <div>
+                <small>{index === 2 ? "School education" : entry.dates}</small>
+                <h3>{entry.school}</h3>
+              </div>
+              {index === 2 ? (
+                <div>
+                  <h4>
+                    {schoolQualifications.isc} · {entry.dates.slice(-4)}
+                  </h4>
+                  <strong>{entry.result}</strong>
+                  <p>{schoolSubjects.isc}</p>
+                  <h4>{schoolQualifications.icse}</h4>
+                  <strong>{icseResult}</strong>
+                  <p>{schoolSubjects.icse}</p>
+                </div>
+              ) : (
+                <div>
+                  <h4>{entry.degree}</h4>
+                  <strong>
+                    {entry.result.replace("Medalist", "Medallist")}
+                  </strong>
+                </div>
+              )}
+            </div>
+          ))}
+        </section>
       </section>
       <section className="chapter" id="experience">
         <Hall room="experience" />

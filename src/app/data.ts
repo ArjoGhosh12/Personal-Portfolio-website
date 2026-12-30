@@ -7,6 +7,7 @@ export const contact = {
 export const chapters = [
   "About",
   "Journey",
+  "Education",
   "Experience",
   "Recognition",
   "Work",

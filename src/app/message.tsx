@@ -4,7 +4,11 @@ import { useForm, ValidationError } from "@formspree/react";
 
 const FORMSPREE_FORM_ID = "meaknnlb";
 
-export function MessageForm() {
+export function MessageForm({
+  professional = false,
+}: {
+  professional?: boolean;
+}) {
   const formRef = useRef<HTMLFormElement>(null);
   const [state, handleSubmit, reset] = useForm(FORMSPREE_FORM_ID);
 
@@ -32,7 +36,7 @@ export function MessageForm() {
     >
       <fieldset disabled={state.submitting}>
         <label>
-          Your name
+          {professional ? "Full Name" : "Your name"}
           <input
             name="name"
             required
@@ -52,7 +56,7 @@ export function MessageForm() {
           />
         </label>
         <label>
-          Email address
+          {professional ? "Email Address" : "Email address"}
           <input
             name="email"
             required
@@ -71,6 +75,18 @@ export function MessageForm() {
             role="alert"
           />
         </label>
+        {professional && (
+          <label className="messageBody">
+            Subject
+            <input name="subject" required maxLength={150} pattern=".*\S.*" />
+            <ValidationError
+              field="subject"
+              prefix="Subject"
+              errors={state.errors}
+              role="alert"
+            />
+          </label>
+        )}
         <label className="messageBody">
           Message
           <textarea

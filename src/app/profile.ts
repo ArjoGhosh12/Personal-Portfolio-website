@@ -16,6 +16,18 @@ export const profile = {
     "Research interests include GPU computing, parallel execution, memory access, computer architecture, advanced algorithms and efficient machine learning. These are areas of study, not claims of published results.",
   gate: "GATE CS 2026 — AIR 819. GATE CS 2025 — AIR 2313.",
 };
+const pcmb = "Physics, Chemistry, Mathematics and Biology (PCMB)";
+export const schoolSubjects = {
+  isc: pcmb,
+  icse: pcmb + ", plus Computer Science",
+};
+export const icseResult = "94.4%";
+
+export const schoolQualifications = {
+  isc: "Indian School Certificate (ISC), Class XII",
+  icse: "Indian Certificate of Secondary Education (ICSE), Class X",
+};
+
 export const education = [
   {
     degree: "M.Tech in Computer Science and Engineering",
