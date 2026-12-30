@@ -322,6 +322,41 @@ function Atlas() {
     </>
   );
 }
+function RepeatedParts({ holes = false }: { holes?: boolean }) {
+  const ref = useRef<T.InstancedMesh>(null);
+  const count = holes ? 6 : 7;
+  useLayoutEffect(() => {
+    const m = ref.current!;
+    const matrix = new T.Matrix4();
+    for (let i = 0; i < count; i++) {
+      const a = (i * Math.PI) / 3;
+      if (holes)
+        matrix
+          .makeRotationX(Math.PI / 2)
+          .setPosition(0.24 * Math.cos(a), 0.24 * Math.sin(a), 0.09);
+      else matrix.makeTranslation(-0.45 + i * 0.075, -0.38, 0.44);
+      m.setMatrixAt(i, matrix);
+    }
+    m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+  }, [count, holes]);
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, count]}>
+      {holes ? (
+        <>
+          <cylinderGeometry args={[0.094, 0.094, 0.031, 48]} />
+          <meshStandardMaterial color={ink} metalness={0.34} roughness={0.25} />
+        </>
+      ) : (
+        <>
+          <boxGeometry args={[0.026, 0.31, 0.024]} />
+          <meshStandardMaterial color={gold} roughness={0.44} />
+        </>
+      )}
+    </instancedMesh>
+  );
+}
+
 function Reel({ x }: { x: number }) {
   const g = useRef<T.Group>(null);
   useFrame(({ clock }) => {
@@ -331,19 +366,7 @@ function Reel({ x }: { x: number }) {
     <group ref={g} position={[x, 0.24, 0]}>
       <Disc p={[0, 0, 0]} r={0.39} d={0.16} />
       <Disc p={[0, 0, 0.1]} r={0.07} d={0.05} c={ink} />
-      {Array.from({ length: 6 }, (_, i) => (
-        <Disc
-          key={i}
-          p={[
-            0.24 * Math.cos((i * Math.PI) / 3),
-            0.24 * Math.sin((i * Math.PI) / 3),
-            0.09,
-          ]}
-          r={0.094}
-          d={0.031}
-          c={ink}
-        />
-      ))}
+      <RepeatedParts holes />
     </group>
   );
 }
@@ -366,14 +389,7 @@ export function CinemaExperience({ interaction }: ExhibitProps) {
         <Block p={[0, -0.38, 0]} s={[1.34, 0.67, 0.76]} c="#39353a" />
         <Block p={[0, -0.38, 0.39]} s={[1.22, 0.54, 0.025]} c={gold} />
         <Block p={[0, -0.38, 0.41]} s={[1.18, 0.5, 0.03]} c={ink} />
-        {Array.from({ length: 7 }, (_, i) => (
-          <Block
-            key={i}
-            p={[-0.45 + i * 0.075, -0.38, 0.44]}
-            s={[0.026, 0.31, 0.024]}
-            c={gold}
-          />
-        ))}
+        <RepeatedParts />
         <Disc p={[0.33, -0.38, 0.46]} d={0.09} r={0.16} />
         <Disc p={[0.33, -0.38, 0.52]} d={0.05} r={0.12} c={ink} />
         <Block p={[0.33, -0.32, 0.552]} s={[0.02, 0.081, 0.016]} c={ivory} />

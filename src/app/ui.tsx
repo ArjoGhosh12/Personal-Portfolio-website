@@ -23,12 +23,20 @@ import {
   prints,
   collections,
 } from "./data";
+import { environment, dayAt } from "./environment";
 import { Burn } from "./burn";
 
-const Scene = dynamic(() => import("./scene"), { ssr: false });
+const Renderer = dynamic(() => import("./renderer"), { ssr: false });
+const Scene = dynamic(() => import("./renderer").then((m) => m.SlotView), {
+  ssr: false,
+});
 const useSite = create(() => ({ motion: false, light: false }));
 class Safe extends Component<{ children: ReactNode }> {
   state = { broken: false };
+  componentDidCatch() {
+    document.documentElement.classList.add("staticScene");
+    useSite.setState({ motion: false });
+  }
   static getDerivedStateFromError() {
     return { broken: true };
   }
@@ -51,16 +59,31 @@ export function Stage({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [active, set] = useState(false);
+  const [near, warm] = useState(false);
   const [view, selectView] = useState(0);
   const [angle, turn] = useState(0);
   const enabled = useSite((s) => s.motion);
   useEffect(() => {
+    if (kind < 0) return;
+    const preload = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        warm(true);
+        if (enabled) void import("./scene");
+        preload.disconnect();
+      },
+      { rootMargin: "650px" },
+    );
+    preload.observe(ref.current!);
     const observer = new IntersectionObserver(([e]) => set(e.isIntersecting), {
       rootMargin: "0px",
     });
     observer.observe(ref.current!);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      observer.disconnect();
+      preload.disconnect();
+    };
+  }, [kind, enabled]);
   return (
     <div ref={ref} data-kind={kind} className={kind < 0 ? "sky" : "model"}>
       {kind < 0 ? (
@@ -71,7 +94,7 @@ export function Stage({
         <div
           className="diagram"
           style={
-            kind === 6
+            kind === 6 || !near
               ? undefined
               : {
                   background: `center/cover url(/study${kind === 12 ? 7 : kind}.webp)`,
@@ -81,6 +104,11 @@ export function Stage({
         >
           {kind === 6 ? skills[selection][0] : null}
         </div>
+      )}
+      {enabled && kind < 0 && (
+        <Safe>
+          <Renderer />
+        </Safe>
       )}
       {enabled && active && (
         <Safe>
@@ -149,141 +177,28 @@ export function Controls() {
     });
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const root = document.documentElement;
+    function unavailable() {
+      root.classList.add("staticScene");
+      useSite.setState({ motion: false });
+    }
+    document.addEventListener("webglcontextcreationerror", unavailable, true);
     let clean = () => {},
       version = 0;
     async function start() {
       clean();
       const run = ++version;
-      const test = reduce.matches
-        ? null
-        : document.createElement("canvas").getContext("webgl2");
-      const enabled = !!test;
-      test?.getExtension("WEBGL_lose_context")?.loseContext();
+      const enabled =
+        !reduce.matches && typeof WebGL2RenderingContext !== "undefined";
+      window.addEventListener("scroll", fallback);
       root.classList.toggle("staticScene", !enabled);
       useSite.setState({ motion: enabled });
       if (reduce.matches) return;
-      const [{ default: Lenis }, { gsap }, { ScrollTrigger }] =
-        await Promise.all([
-          import("lenis"),
-          import("gsap"),
-          import("gsap/ScrollTrigger"),
-        ]);
+      const { startMotion } = await import("./motion");
       if (run !== version) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const lenis = new Lenis({ anchors: true, lerp: 0.13 });
-      lenis.on("scroll", ScrollTrigger.update);
-      const tick = (t: number) => lenis.raf(t * 1000);
-      gsap.ticker.add(tick);
-      const ctx = gsap.context(() => {
-        ScrollTrigger.create({
-          start: 0,
-          end: () => innerHeight * 1.24,
-          onUpdate: sync,
-        });
-        document.querySelectorAll<HTMLElement>(".chapter").forEach((el, i) => {
-          const major = [0, 1, 3, 4, 7].includes(i);
-          gsap.fromTo(
-            el,
-            { "--gate": major ? 1 : 0.56 },
-            {
-              "--gate": 0,
-              ease: "power1.out",
-              scrollTrigger: {
-                trigger: el,
-                start: "top bottom",
-                end: "top 42%",
-                scrub: true,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-        });
-        document.querySelectorAll("h2,.chapterLine").forEach((el) => {
-          const words = el.querySelectorAll(":scope > span:not(.particleText)");
-          if (words.length)
-            gsap.from(words, {
-              scrollTrigger: { trigger: el, start: "top 85%", once: true },
-              opacity: el.closest("#about") ? 0.25 : 0.74,
-              y: 16,
-              stagger: 0.04,
-              duration: 0.55,
-            });
-        });
-        document
-          .querySelectorAll(".stop,.frame,.story p,.honours li")
-          .forEach((el) =>
-            gsap.fromTo(
-              el,
-              {
-                scale: el.matches(".story p") ? 0.98 : 0.81,
-                rotationX: 5,
-                transformPerspective: 950,
-              },
-              {
-                scale: 1,
-                rotationX: 0,
-                scrollTrigger: {
-                  trigger: el,
-                  start: "top bottom",
-                  end: "center 55%",
-                  scrub: true,
-                },
-              },
-            ),
-          );
-        document.querySelectorAll(".hall").forEach((hall) => {
-          gsap.fromTo(
-            hall,
-            { "--travel": 0 },
-            {
-              "--travel": 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: hall.parentElement,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
-              },
-            },
-          );
-        });
-        document.querySelectorAll("#interests figure").forEach((el) => {
-          gsap.fromTo(
-            el,
-            { "--door": 1 },
-            {
-              "--door": 0,
-              ease: "power1.out",
-              scrollTrigger: {
-                trigger: el,
-                start: "top 98%",
-                end: "top 52%",
-                scrub: true,
-              },
-            },
-          );
-        });
-        gsap.to(root, {
-          "--approach": 1,
-          ease: "none",
-          scrollTrigger: {
-            start: 0,
-            end: () => innerHeight * 1.45,
-            scrub: true,
-          },
-        });
-      });
-      const observer = new ResizeObserver(() => ScrollTrigger.refresh());
-      observer.observe(document.querySelector("main")!);
-      clean = () => {
-        observer.disconnect();
-        ctx.revert();
-        gsap.ticker.remove(tick);
-        lenis.destroy();
-      };
+      window.removeEventListener("scroll", fallback);
+      clean = startMotion(root, sync);
     }
-    start();
-    reduce.addEventListener("change", start);
+
     const header = document.querySelector("header")!;
     const phase = document.querySelector("#phase")!;
     const slider = document.querySelector<HTMLInputElement>("#lightTime")!;
@@ -291,26 +206,41 @@ export function Controls() {
     let origin = 0,
       override: number | null = null;
     function adjust() {
-      origin = Math.min(1, Math.max(0, scrollY / Math.max(1, innerHeight) / 1.24));
+      origin = dayAt(scrollY);
       override = slider.valueAsNumber / 100;
       sync();
     }
     slider.addEventListener("input", adjust);
-    function sync() {
-      const y = Math.max(0, scrollY) / Math.max(1, innerHeight);
-      const natural = Math.min(1, y / 1.24);
+    const links = header.querySelectorAll("a");
+    let previous: string | undefined;
+    function fallback() {
+      sync();
+    }
+    function sync(natural = dayAt(scrollY)) {
+      let lens = 0,
+        current: string | undefined;
+      for (const section of sections) {
+        const u = section.getBoundingClientRect().top / innerHeight;
+        if (section.id === "recognition") environment.recognition = u;
+        if (u < 0.4) current = section.id;
+        if (section !== sections[0] && u > 0.42 && u < 1)
+          lens = Math.max(lens, Math.sin((Math.PI * (1 - u)) / 0.58));
+      }
+      const height = root.scrollHeight;
       // Anchor the chosen time at this scroll position. Both directions
       // interpolate monotonically to the corresponding end of the day.
       let p = natural;
       if (override !== null) {
         if (natural === origin) p = override;
-        else if (natural < origin) p = override * natural / origin;
-        else p = override + (1 - override) * (natural - origin) / (1 - origin);
-        if (natural !== origin && (natural === 0 || natural === 1)) override = null;
+        else if (natural < origin) p = (override * natural) / origin;
+        else
+          p = override + ((1 - override) * (natural - origin)) / (1 - origin);
+        if (natural !== origin && (natural === 0 || natural === 1))
+          override = null;
       }
-      root.style.setProperty(
+      header.style.setProperty(
         "--progress",
-        String(scrollY / Math.max(1, root.scrollHeight - innerHeight)),
+        String(scrollY / Math.max(1, height - innerHeight)),
       );
       root.style.setProperty("--night", String(p));
       header.classList.toggle("solid", scrollY > 60);
@@ -321,24 +251,19 @@ export function Controls() {
       if (phase.textContent !== label) {
         phase.textContent = label;
       }
-      slider.setAttribute("aria-valuetext", label);
-      let lens = 0;
-      for (const section of sections.slice(1)) {
-        const u = section.getBoundingClientRect().top / innerHeight;
-        if (u > 0.42 && u < 1)
-          lens = Math.max(lens, Math.sin((Math.PI * (1 - u)) / 0.58));
-      }
-      root.style.setProperty("--lens", String(lens));
-      const current = sections
-        .filter((s) => s.getBoundingClientRect().top < innerHeight * 0.4)
-        .at(-1)?.id;
-      header
-        .querySelectorAll("a")
-        .forEach((a) =>
-          a.hash === "#" + current
-            ? a.setAttribute("aria-current", "location")
-            : a.removeAttribute("aria-current"),
-        );
+      if (slider.getAttribute("aria-valuetext") !== label)
+        slider.setAttribute("aria-valuetext", label);
+      environment.lens = lens;
+      environment.night = p;
+      environment.remaining = height - innerHeight - scrollY;
+      environment.scroll = scrollY / Math.max(1, innerHeight);
+      if (previous === current) return;
+      previous = current;
+      links.forEach((a) =>
+        a.hash === "#" + current
+          ? a.setAttribute("aria-current", "location")
+          : a.removeAttribute("aria-current"),
+      );
     }
     const escape = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
@@ -354,8 +279,9 @@ export function Controls() {
       }
     };
     sync();
-    window.addEventListener("scroll", sync);
-    window.addEventListener("resize", sync);
+    start();
+    reduce.addEventListener("change", start);
+    window.addEventListener("resize", fallback);
     window.addEventListener("keydown", escape);
     return () => {
       magnets.forEach((el) => {
@@ -363,11 +289,16 @@ export function Controls() {
         el.removeEventListener("pointerleave", attract);
       });
       slider.removeEventListener("input", adjust);
+      document.removeEventListener(
+        "webglcontextcreationerror",
+        unavailable,
+        true,
+      );
       version++;
       clean();
       reduce.removeEventListener("change", start);
-      window.removeEventListener("scroll", sync);
-      window.removeEventListener("resize", sync);
+      window.removeEventListener("scroll", fallback);
+      window.removeEventListener("resize", fallback);
       window.removeEventListener("keydown", escape);
     };
   }, []);
@@ -380,21 +311,51 @@ export function Controls() {
       id = 0;
     const root = document.documentElement;
     root.classList.add("lit");
+    const visible = new Map<HTMLElement, DOMRect | null>();
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const observer = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const el = e.target as HTMLElement;
+        if (e.isIntersecting) visible.set(el, null);
+        else visible.delete(el);
+      }
+      refresh();
+    });
     const surfaces = () =>
       document.querySelectorAll<HTMLElement>(
         ".installation,.legend,.photoMosaic button,.model,figure,.honours li,.stop,details,.entry,.skillGrid button,nav a,.actions a,.tabs button,article,.chapter",
       );
+    function watch() {
+      surfaces().forEach((el) => observer.observe(el));
+    }
+    watch();
+    const changes = new MutationObserver((records) => {
+      if (
+        !records.some(
+          (r) =>
+            r.target instanceof Element &&
+            r.target.closest(".showcase,.skillGrid,.constellation"),
+        )
+      )
+        return;
+      observer.disconnect();
+      visible.clear();
+      watch();
+    });
+    changes.observe(document.querySelector("main")!, {
+      childList: true,
+      subtree: true,
+    });
     function draw() {
-      const k = matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? 1
-        : 0.2;
+      const k = reduced.matches ? 1 : 0.2;
       x += (tx - x) * k;
       y += (ty - y) * k;
+      for (const el of visible.keys())
+        visible.set(el, el.getBoundingClientRect());
       root.style.setProperty("--x", x + "px");
       root.style.setProperty("--y", y + "px");
-      surfaces().forEach((el) => {
-        const b = el.getBoundingClientRect();
-        if (b.bottom < 0 || b.top > innerHeight) return;
+      visible.forEach((b, el) => {
+        if (!b || b.bottom < 0 || b.top > innerHeight) return;
         el.style.setProperty("--mx", x - b.left + "px");
         el.style.setProperty("--my", y - b.top + "px");
       });
@@ -406,10 +367,10 @@ export function Controls() {
     function move(e: PointerEvent) {
       tx = e.clientX;
       ty = e.clientY;
-      if (!id) draw();
+      if (!id) id = requestAnimationFrame(draw);
     }
     function refresh() {
-      if (!id) draw();
+      if (!id) id = requestAnimationFrame(draw);
     }
     function focus(e: FocusEvent) {
       if (
@@ -429,6 +390,8 @@ export function Controls() {
     window.addEventListener("pointerdown", move);
     return () => {
       window.removeEventListener("focusin", focus);
+      observer.disconnect();
+      changes.disconnect();
       cancelAnimationFrame(id);
       window.removeEventListener("scroll", refresh);
       root.classList.remove("lit");
@@ -479,7 +442,7 @@ export function Controls() {
           >
             {light ? <FlashlightOff size={18} /> : <Flashlight size={18} />}
           </button>
-          <a className="touch" href="#contact" onClick={() => set(false)}>
+          <a className="touch" href="#footer" onClick={() => set(false)}>
             Get in Touch <ArrowUpRight size={16} />
           </a>
           <button
@@ -503,6 +466,8 @@ export function Controls() {
   );
 }
 export function Lab() {
+  const cancel = useRef(() => {});
+  useEffect(() => () => cancel.current(), []);
   const showcase = useRef<HTMLDivElement>(null);
   const [preview, show] = useState(false);
   const interactive = useSite((s) => s.motion);
@@ -529,25 +494,14 @@ export function Lab() {
                 enter();
                 return;
               }
-              const full = { clipPath: "inset(0 round 0)", transform: "none" };
-              const arch = {
-                clipPath: "inset(7% 25% 0 round 50vw 50vw 0 0)",
-                transform: "perspective(900px) translateZ(-160px)",
+              cancel.current();
+              let live = true;
+              cancel.current = () => {
+                live = false;
               };
-              frame.getAnimations().forEach((a) => a.cancel());
-              const exit = frame.animate([full, arch], {
-                duration: 190,
-                easing: "ease-in",
-                fill: "forwards",
+              void import("./motion").then(({ transition }) => {
+                if (live) cancel.current = transition(frame, enter);
               });
-              exit.onfinish = () => {
-                enter();
-                exit.cancel();
-                frame.animate([arch, full], {
-                  duration: 580,
-                  easing: "cubic-bezier(.17,.8,.25,1)",
-                });
-              };
             }}
             aria-pressed={idx === i}
           >
@@ -571,10 +525,7 @@ export function Lab() {
               />
             </a>
           ) : (
-            <Stage
-              key={p.visual}
-              kind={cockpit && interactive ? 12 : p.visual}
-            />
+            <Stage kind={cockpit && interactive ? 12 : p.visual} />
           )}
           <div className="exhibitControls">
             {p.screenshot && (

@@ -357,7 +357,7 @@ export default function Home() {
           )}
           <Resume />
         </div>
-        <div className="foot">
+        <footer id="footer" className="foot">
           <div className="credit">
             <strong>© 2026 Arjo Ghosh. All rights reserved.</strong>
             <details className="credits">
@@ -378,7 +378,7 @@ export default function Home() {
           <a href="#home">
             Back to top <ArrowUp size={18} />
           </a>
-        </div>
+        </footer>
       </section>
     </main>
   );

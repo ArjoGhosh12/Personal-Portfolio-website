@@ -84,6 +84,7 @@ vec2 p=vec2(uv.x,1.-uv.y);
 float f=n(p*5.)*.17+n(p*16.)*.07+n(p*53.)*.03+n(p*148.)*.012;
 float grain=hash(gl_FragCoord.xy);
 float d=p.x+.22*p.y+f-1.7*t+grain*.006;
+if(d<-.23){result=vec4(0.);return;}
 vec3 c=texture(paper,p).rgb+(grain-.5)*.09+(f-.14)*.48;
 c=mix(vec3(.09,.045,.02)+grain*.09,c,smoothstep(.01,.075,d));
 c+=vec3(1.,.22,.01)*exp(-abs(d)*110.)*2.+vec3(1.,.8,.35)*exp(-abs(d)*630.);
@@ -96,6 +97,7 @@ result=vec4(c,d>=0.?1.:spark+smoothstep(-.13,0.,d)*n(p*23.+t)*.45);
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     gl.deleteProgram(program);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
     return;
   }
   gl.useProgram(program);

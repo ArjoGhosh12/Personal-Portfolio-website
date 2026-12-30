@@ -1,3 +1,4 @@
+import { environment } from "./environment";
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -95,9 +96,11 @@ void main(){
  vec3 c=mix(lit,atmosphere,skyMask);
  c=mix(c,atmosphere,.11*exp(-12.*abs(uv.y-.43))*(1.-lights));
  // Preserve the original inverted silhouette and re-light its ripples.
+ if(water>0.){
  vec3 reflected=base*ambient+sky(vec2(q.x,abs(2.*centre.y-q.y)),t)*(.17+.41*smoothstep(.03,.24,base.b-base.r));
  reflected+=vec3(.94,.66,.34)*lights*smoothstep(.08,.52,lum)*(.61+.17*wave);
  c=mix(c,reflected,water);
+ }
  float dx=(fract((uv.x-.544)*12.+.5)-.5)/12.;
  float lamp=length(vec2(dx*1.49,uv.y-.514));
  float glint=length(vec2((dx+wave*.004)*1.49,(uv.y-.675)*.12));
@@ -114,15 +117,18 @@ void main(){
    float reveal=mix(inside,1.-smoothstep(-.018,.018,dist),.87);
    c=mix(c,corridor(v),reveal)+vec3(.76,.53,.27)*rim;
  }
+ if(torch>0.){
  float beam=length((v-(mouse*.5+.5))*vec2(ratio,1.));
  c+=torch*vec3(.15,.10,.052)*exp(-beam*8.);
+ }
  for(int i=0;i<12;i++){
  vec3 p=dust[i];float age=time-p.z;
+ if(age>=.54)continue;
  float d=length((v-p.xy-vec2(0.,age*.028))*vec2(ratio,1.));
  c+=vec3(.85,.65,.41)*(1.-smoothstep(0.,.003,d))*(1.-smoothstep(0.,.54,age));
  }
  c+=lights*vec3(.085,.092,.12)*exp(-18.*abs(uv.y-.51))*.38;
- c+=lights*vec3(.38,.28,.19)*motes(v);
+ if(lights>0.) c+=lights*vec3(.38,.28,.19)*motes(v);
  gl_FragColor=vec4(c+(hash(gl_FragCoord.xy)-.5)*.017,1.);
 }`;
 
@@ -197,13 +203,9 @@ export function VictoriaMemorialScene() {
   useFrame(({ size, clock, camera }, dt) => {
     const root = document.documentElement,
       u = material.current!.uniforms;
-    const final = T.MathUtils.smoothstep(
-      root.scrollHeight - innerHeight - scrollY,
-      0,
-      innerHeight,
-    );
-    const lens = Number(root.style.getPropertyValue("--lens")) || 0;
-    const targetNight = Number(root.style.getPropertyValue("--night")) || 0;
+    const final = T.MathUtils.smoothstep(environment.remaining, 0, innerHeight);
+    const lens = environment.lens;
+    const targetNight = environment.night;
     if (!initialized.current) {
       smoothNight.current = targetNight;
       initialized.current = true;
@@ -220,8 +222,7 @@ export function VictoriaMemorialScene() {
     u.approach.value =
       (Number(root.style.getPropertyValue("--approach")) || 0) * final;
     u.inside.value =
-      T.MathUtils.smoothstep(scrollY / Math.max(1, innerHeight), 1.03, 1.85) *
-      final;
+      T.MathUtils.smoothstep(environment.scroll, 1.03, 1.85) * final;
     u.torch.value = +root.classList.contains("lit");
     u.night.value = Math.max(u.finale.value, smoothNight.current);
     u.ratio.value = size.width / Math.max(1, size.height);

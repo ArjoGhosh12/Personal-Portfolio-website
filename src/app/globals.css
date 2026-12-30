@@ -1159,6 +1159,7 @@ figure:nth-child(2) .frame {
     url(/memorial.webp) 72% center/cover;
   filter: sepia(0.35) brightness(calc(0.95 - var(--night) * 0.55));
 }
+.sky:has(canvas.lost) .facade,
 .staticScene .facade {
   display: block;
 }
@@ -1744,7 +1745,7 @@ body:has(.printDialog[open]) {
   object-fit: contain;
   padding: 2vh 4vw;
 }
-.printStage:has(canvas) .backupPrint {
+.printStage:has(canvas:not(.lost)) .backupPrint {
   visibility: hidden;
 }
 .galleryBottom {
@@ -2351,7 +2352,7 @@ body:has(.printDialog[open]) {
 #work .model:before {
   display: none;
 }
-#work .model:has(canvas) .diagram {
+#work .model:has(canvas:not(.lost)) .diagram {
   display: none;
 }
 #work .views {
@@ -2706,7 +2707,7 @@ figcaption p + p {
   border: none;
   cursor: pointer;
 }
-#skills .model:has(canvas) .diagram {
+#skills .model:has(canvas:not(.lost)) .diagram {
   display: none;
 }
 #skills .skillGrid {
@@ -3373,7 +3374,7 @@ body {
   gap: clamp(32px, 5.5vw, 90px);
   overflow: visible;
 }
-#interests .model:has(canvas) .diagram {
+#interests .model:has(canvas:not(.lost)) .diagram {
   display: none;
 }
 #interests .model .diagram {
@@ -3516,6 +3517,7 @@ body {
   #home .foot > a { font-size: 0; }
 }
 @media (max-aspect-ratio: 87/100), (max-width: 700px) {
+  .sky:has(canvas.lost) .facade,
   .staticScene .facade {
     background: linear-gradient(transparent 30%, #080c14 58%),
       url(/memorial.webp) center 14% / auto min(52svh, 99vw) no-repeat;

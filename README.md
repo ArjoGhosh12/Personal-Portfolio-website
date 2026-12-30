@@ -36,10 +36,57 @@ I used the Next.js App Router, React, TypeScript and Tailwind CSS. The chapters 
 
 - **Light and water.** I started with a photograph that already contained the Memorial and its reflection. In [horizon.tsx](src/app/horizon.tsx), a GLSL shader replaces the sky, lights the façade and moves the reflected image with small ripples. The slider and scroll position feed the same time value.
 - **The opening sequence.** [burn.tsx](src/app/burn.tsx) uses noise to draw a moving charred edge, embers and ash. The opening plays on each home page load or refresh. You can skip it. Direct links to other chapters bypass it.
-- **The galleries.** I used SVG for the windows, columns and floor reflections in [hall.tsx](src/app/hall.tsx). Lenis and GSAP ScrollTrigger coordinate the scroll movement, chapter reveals and parallax in [ui.tsx](src/app/ui.tsx).
+- **The galleries.** I used SVG for the windows, columns and floor reflections in [hall.tsx](src/app/hall.tsx). Lenis and GSAP ScrollTrigger coordinate the scroll movement, chapter reveals and parallax in [motion.ts](src/app/motion.ts).
 - **Interactive scenes.** I used Three.js, React Three Fiber and Drei for [project models](src/app/scene.tsx), [gallery exhibits](src/app/exhibits.tsx) and [simulated traffic](src/app/traffic.tsx). Zustand shares the motion and flashlight settings. The browser remembers the flashlight setting across visits.
 
-The Memorial, [particle typography and Recognition arch](src/app/particles.tsx) share a persistent WebGL canvas. Individual exhibits mount as they enter view. I pause continuous rendering for inactive scenes and lower pixel density on smaller screens or under load. With reduced motion enabled, the intro skips and the exhibits use still images. The page also has a fallback for browsers without WebGL.
+### Rendering and motion
+
+[The renderer](src/app/renderer.tsx) keeps the Memorial, particle typography and Recognition arch together. A second React Three Fiber canvas starts when the first exhibit enters view. A React DOM portal moves its host between the nearest visible model and the native gallery dialog. This keeps the existing perspective, clipping, pointer coordinates and dialog stacking. Other models show their existing diagrams. The foreground canvas stays allocated between exhibits to avoid context churn. Hidden or inactive views use demand rendering. The paper burn releases its temporary WebGL resources when it ends or is skipped.
+
+GSAP's ticker drives Lenis. A scoped ScrollTrigger reads scroll progress and [the controls](src/app/ui.tsx) anchor manual time changes to the current scroll position. The slider, DOM and shaders consume the same normalized day value. [Shared scroll measurements](src/app/environment.ts) feed the camera, portal and Recognition shader without React state changes per frame. React cleans up the GSAP context, ticker, observers and project transition. The flashlight tracks visible surfaces only while enabled.
+
+### Automatic graphics quality
+
+[AdaptiveQualityManager](src/app/quality.ts) measures two-second frame windows on the active canvas. Two consecutive windows averaging over 28 ms lower the level. Four below 18 ms raise it. The manager waits eight seconds before sampling again. Small screens under 760 CSS pixels and devices reporting four or fewer logical processors start at Low and cannot promote while constrained. Other devices start at Balanced.
+
+| Level | Pixel ratio cap | Glyph sampling and arch budget |
+| --- | ---: | ---: |
+| Low | 0.85 | 65% |
+| Balanced | 1.25 | 88% |
+| High | 1.45 | 100% |
+
+Point size compensates for lower density. The same architecture, lighting and reflection shaders run at all levels. There are no shadow maps or postprocessing passes to disable. Reduced motion skips the intro and uses the existing stills. Context loss reveals the photographic fallback until restoration.
+
+### Asset loading
+
+The first scene requests only the Memorial and sky textures. An explicit image preload was tested and omitted because it gave no consistent loading advantage and conflicted with CSS fallback credentials. Its original 2450 by 1640 WebP and the 2400 by 1350 sky stay unchanged. The exhibit module and diagram images warm within 650 pixels of a model. Gallery thumbnails stay lazy and full images load on preview or gallery entry. Public scene WebPs cache for one day and Instagram assets for a week. Change the URL when replacing a cached asset. The public directory contains 33 WebPs, three JPEGs, five SVGs and the resume PDF. No duplicate file hashes, model files or videos were found.
+
+### Local production measurements
+
+Playwright Chromium at 1280 by 800, device scale 1, localhost, browser cache cleared. One baseline run and three final runs. The browser recorded Resource Timing encoded bodies for about nine seconds after navigation. The sum excludes the HTML document and transport headers. A three-second frame sample began six seconds after load.
+
+| Metric | Baseline | Optimized |
+| --- | ---: | ---: |
+| Resource entries | 22 | 18 |
+| Encoded JS bytes | 487,483 | 477,591 |
+| Encoded image bytes | 1,395,196 | 1,222,972 |
+| All encoded resource bytes | 1,972,678 | 1,790,962 |
+| All emitted JS chunks, uncompressed bytes | 1,795,290 | 1,801,802 |
+| Load event, ms | 434 | 547 to 721 |
+| Largest contentful paint, ms | 380 | 368 to 564 |
+| Long tasks and longest duration | 10 / 243 ms | 9 to 11 / 435 to 606 ms |
+| Idle hero FPS / mean frame time | 60 / 16.7 ms | 60 / 16.7 ms |
+| Idle hero React commits observed | 0 | 0 |
+| Active Cinema draw calls per frame | 49 | 33 |
+| Distinct contexts created across two tours | 11 | 3 |
+
+The tour centered the project, skills, projector, globe and home twice. The context counts include the temporary burn and the original capability probe. The original left one live context at home and normally two in an exhibit. The new version retains two after the first exhibit, with one rendering continuously at most. Repeated mesh parts on the projector now use instancing. Context reuse and deferred requests were the clearest gains. The combined build grew slightly. Startup and long tasks need further profiling. These runs do not demonstrate faster loading or higher FPS.
+
+The post-tour JS heap samples were roughly 14 to 17 MB before and 19 to 20 MB after. Retaining the foreground renderer trades some idle memory for fewer context creations. Garbage collection was uncontrolled. No direct GPU memory, field INP or long-duration leak measurement was available.
+
+Desktop screenshots at five slider values and nine chapter positions had mean absolute RGB differences of 0.05 to 3.95 on a 255-point scale. The timed burn was checked separately because its captures were at different phases. Test the mobile layout, dialog navigation, reduced motion and context restoration when changing the renderer. Formspree was intercepted in browser tests so no live message was sent.
+
+The installed Fiber version emits a Three.Clock deprecation warning. ESLint 9.39.5 satisfies the bundled Next lint plugins' peer ranges but npm marks it unsupported. Revisit the lint toolchain when all those plugins support ESLint 10.
 
 ## Run locally
 

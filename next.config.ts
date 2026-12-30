@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/:file(memorial|sky|land|study[0-9]+).webp",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
+      {
         source: "/assets/instagram/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
       },

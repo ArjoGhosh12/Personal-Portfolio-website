@@ -1,12 +1,6 @@
-import { Canvas, useFrame } from "@react-three/fiber";
-import {
-  Line,
-  Billboard,
-  Sparkles,
-  PerformanceMonitor,
-} from "@react-three/drei";
-
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Line, Billboard, Sparkles } from "@react-three/drei";
+import { useEffect, useMemo, useRef } from "react";
 import * as T from "three";
 import {
   Cockpit,
@@ -14,13 +8,10 @@ import {
   CinemaExperience,
   TravelExperience,
 } from "./exhibits";
-import { ParticleLayer, ParticleZoom } from "./particles";
-// In ./src/app/scene.tsx
-import { VictoriaMemorialScene as VictoriaMemorialScene } from "./horizon";
 import { Traffic } from "./traffic";
 import { skills } from "./data";
 
-type Props = {
+export type Props = {
   collection?: number;
   interaction?: import("./exhibits").PrintInteraction;
   kind: number;
@@ -48,6 +39,7 @@ function Relief() {
     g.computeVertexNormals();
     return g;
   }, []);
+  useEffect(() => () => geo.dispose(), [geo]);
   const rain = useRef<T.InstancedMesh>(null);
   const scan = useRef<T.ShaderMaterial>(null);
   const cage = useRef<T.ShaderMaterial>(null);
@@ -422,65 +414,9 @@ function Study({ kind, angle, selection, interaction, pick, focus }: Props) {
     </group>
   );
 }
-export default function Scene(props: Props) {
-  const world = props.kind < 0;
-  const [low, set] = useState(
-    () => innerWidth < 760 || navigator.hardwareConcurrency <= 4,
-  );
-  const [paused, pause] = useState(false);
-  useEffect(() => {
-    function check() {
-      if (document.querySelector(".printDialog[open]") || props.kind === 11) {
-        pause(document.hidden || props.kind !== 11);
-        return;
-      }
-      const visible = Array.from(
-        document.querySelectorAll<HTMLElement>(".model"),
-      )
-        .map((el) => ({ el, r: el.getBoundingClientRect() }))
-        .filter(({ r }) => r.top < innerHeight && r.bottom > 0);
-      const active = visible.sort(
-        (a, b) =>
-          Math.abs(a.r.top + a.r.bottom - innerHeight) -
-          Math.abs(b.r.top + b.r.bottom - innerHeight),
-      )[0]?.el;
-      pause(
-        document.hidden ||
-          (world ? !!active : active?.dataset.kind !== String(props.kind)),
-      );
-    }
-    const observer = new ResizeObserver(check);
-    observer.observe(document.querySelector("main")!);
-    const stageObserver = new MutationObserver(check);
-    stageObserver.observe(document.querySelector(".showcase")!, {
-      childList: true,
-      subtree: true,
-    });
-    document.querySelectorAll(".printDialog").forEach((el) =>
-      stageObserver.observe(el, {
-        attributes: true,
-        attributeFilter: ["open"],
-      }),
-    );
-    check();
-    window.addEventListener("scroll", check);
-    document.addEventListener("visibilitychange", check);
-    return () => {
-      observer.disconnect();
-      stageObserver.disconnect();
-      window.removeEventListener("scroll", check);
-      document.removeEventListener("visibilitychange", check);
-    };
-  }, [world, props.kind]);
+export default function Exhibit(props: Props) {
   return (
-    <Canvas
-      aria-hidden="true"
-      frameloop={paused ? "demand" : "always"}
-      dpr={low ? 0.85 : Math.min(devicePixelRatio, 1.45)}
-      gl={{ antialias: !world, alpha: true }}
-      camera={{ fov: 46, position: [0, 0, world ? 5 : 5.85] }}
-    >
-      <PerformanceMonitor onDecline={() => set(true)} />
+    <>
       {props.kind === 11 ? (
         <>
           <PrintRoom
@@ -495,19 +431,6 @@ export default function Scene(props: Props) {
             scale={[10, 6, 3]}
           />
         </>
-      ) : world ? (
-        <>
-          <VictoriaMemorialScene />
-          <ParticleLayer />
-          <ParticleZoom />
-          <Sparkles
-            count={55}
-            size={2}
-            speed={0.19}
-            color={copper}
-            scale={[8, 4, 2]}
-          />
-        </>
       ) : (
         <>
           {props.kind === 9 && <color attach="background" args={["#0e1923"]} />}
@@ -517,7 +440,7 @@ export default function Scene(props: Props) {
           <Study key={props.kind} {...props} />
         </>
       )}
-    </Canvas>
+    </>
   );
 }
 
@@ -525,13 +448,15 @@ function Torch() {
   const lamp = useRef<T.PointLight>(null);
   useFrame(({ pointer, viewport }, dt) => {
     const l = lamp.current!;
+    const lit = document.documentElement.classList.contains("lit");
+    if (!lit && l.intensity < 0.001) {
+      l.intensity = 0;
+      return;
+    }
     const k = 1 - Math.exp(-dt * 8);
     l.position.x += (pointer.x * viewport.width * 0.5 - l.position.x) * k;
     l.position.y += (pointer.y * viewport.height * 0.5 - l.position.y) * k;
-    l.intensity +=
-      ((document.documentElement.classList.contains("lit") ? 6 : 0) -
-        l.intensity) *
-      k;
+    l.intensity += ((lit ? 6 : 0) - l.intensity) * k;
   });
   return (
     <pointLight

@@ -1,9 +1,11 @@
+import { environment } from "./environment";
 import { useEffect, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
+import { budgets, useQuality } from "./quality";
 import * as T from "three";
 
 // Rasterize only at layout changes. Point positions stay in CSS pixels.
-function sample(el: HTMLElement) {
+function sample(el: HTMLElement, density: number) {
   const style = getComputedStyle(el),
     box = el.getBoundingClientRect();
   const canvas = document.createElement("canvas");
@@ -29,6 +31,7 @@ function sample(el: HTMLElement) {
     1,
     Math.sqrt(
       (w * h) /
+        density /
         (innerWidth < 700 || navigator.hardwareConcurrency <= 4
           ? 21000
           : box.width < 400
@@ -80,9 +83,15 @@ function Glyph({ el }: { el: HTMLElement }) {
     dpr: { value: 1 },
   }));
   const [cursor] = useState(() => new T.Vector2(-500, -500));
+  const density = useQuality((s) => budgets[s.level].particles);
+  const [role] = useState(() => ({
+    hero: !!el.closest("h1"),
+    journey: !!el.closest("#journey"),
+    honour: !!el.closest(".honours"),
+  }));
   const started = useRef(-1);
   useEffect(() => {
-    const observer = new ResizeObserver(() => set(sample(el)));
+    const observer = new ResizeObserver(() => set(sample(el, density)));
     observer.observe(el);
     function move(e: PointerEvent) {
       cursor.set(e.clientX, e.clientY);
@@ -93,7 +102,7 @@ function Glyph({ el }: { el: HTMLElement }) {
       observer.disconnect();
       el.style.removeProperty("opacity");
     };
-  }, [el, cursor]);
+  }, [el, cursor, density]);
   useFrame(({ clock, size, gl }, dt) => {
     const mesh = ref.current;
     if (!mesh) return;
@@ -112,7 +121,7 @@ function Glyph({ el }: { el: HTMLElement }) {
       T.MathUtils.smoothstep(b.top / size.height, 0.57, 1),
       1 - T.MathUtils.smoothstep(b.bottom / size.height, 0, 0.2),
     );
-    const spread = el.closest("h1")
+    const spread = role.hero
       ? Math.max(
           intro,
           1 - T.MathUtils.smoothstep(b.bottom / size.height, 0, 0.2),
@@ -120,20 +129,16 @@ function Glyph({ el }: { el: HTMLElement }) {
       : edge;
     // Align projected glyphs with the timeline while the chapter enters.
     u.scale.value.set(b.width / el.offsetWidth, b.height / el.offsetHeight);
-    el.style.setProperty(
-      "opacity",
-      String(
-        1 - (el.closest("#journey") ? 0.68 : 0.24) * Math.min(1, spread * 4),
-      ),
+    const opacity = String(
+      1 - (role.journey ? 0.68 : 0.24) * Math.min(1, spread * 4),
     );
-    u.spread.value = el.closest(".honours") ? spread * 0.47 : spread;
+    if (el.style.opacity !== opacity) el.style.setProperty("opacity", opacity);
+    u.spread.value = role.honour ? spread * 0.47 : spread;
     u.t.value = clock.elapsedTime;
-    u.night.value = Number(
-      document.documentElement.style.getPropertyValue("--night"),
-    );
+    u.night.value = environment.night;
     u.origin.value.set(b.left, b.top);
     u.screenSize.value.set(size.width, size.height);
-    u.dpr.value = gl.getPixelRatio();
+    u.dpr.value = gl.getPixelRatio() / Math.sqrt(density);
     u.mouse.value.lerp(cursor, 1 - Math.exp(-12 * dt));
   });
   return positions?.length ? (
@@ -198,8 +203,9 @@ export function ParticleZoom() {
     }
     return a;
   });
-  const motion = useRef({ progress: 0, offset: 0 });
+
   const [uniforms] = useState(() => ({
+    pointScale: { value: 1 },
     progress: { value: 0 },
     aspect: { value: 1 },
     t: { value: 0 },
@@ -207,35 +213,31 @@ export function ParticleZoom() {
     cursor: { value: new T.Vector2(-10, -10) },
   }));
   useEffect(() => {
-    const el = document.querySelector<HTMLElement>("#recognition")!;
     function move(e: PointerEvent) {
       uniforms.cursor.value.set(
         (2 * e.clientX) / innerWidth - 1,
         1 - (2 * e.clientY) / innerHeight,
       );
     }
-    function update() {
-      const top = el.getBoundingClientRect().top / innerHeight;
-      if (mesh.current) mesh.current.visible = top < 1.19 && top > -0.26;
-      motion.current.progress = T.MathUtils.clamp((1.13 - top) / 1.38, 0, 1);
-      motion.current.offset = Math.max(0, top - 0.25) * -0.91;
-    }
-    update();
     window.addEventListener("pointermove", move);
-    window.addEventListener("scroll", update);
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
+    return () => window.removeEventListener("pointermove", move);
   }, [uniforms]);
   useFrame(({ size, clock }) => {
-    const u = mesh.current!.material.uniforms;
+    const top = environment.recognition;
+    if (!mesh.current) return;
+    mesh.current.visible = top < 1.13 && top > -0.24;
+    if (!mesh.current.visible) return;
+    const density = budgets[useQuality.getState().level].particles;
+    mesh.current.geometry.setDrawRange(
+      0,
+      Math.round((positions.length / 3) * density),
+    );
+    const u = mesh.current.material.uniforms;
+    u.pointScale.value = 1 / Math.sqrt(density);
     u.aspect.value = size.width / size.height;
     u.t.value = clock.elapsedTime;
-    u.progress.value = motion.current.progress;
-    u.offset.value = motion.current.offset;
+    u.progress.value = T.MathUtils.clamp((1.13 - top) / 1.38, 0, 1);
+    u.offset.value = Math.max(0, top - 0.25) * -0.91;
     u.cursor.value.copy(uniforms.cursor.value);
   });
   return (
@@ -250,7 +252,7 @@ export function ParticleZoom() {
         blending={T.AdditiveBlending}
         uniforms={uniforms}
         vertexShader={`
- uniform float progress,t,aspect,offset;uniform vec2 cursor;varying float light;
+ uniform float pointScale,progress,t,aspect,offset;uniform vec2 cursor;varying float light;
  void main(){
  vec3 p=position;
  float f=fract(p.z*212.);
@@ -260,7 +262,7 @@ export function ParticleZoom() {
  vec2 q=p.xy*min(1.,aspect)*2.1/depth/vec2(aspect,1.)+vec2(0.,offset);
  vec2 d=q-cursor;q+=d*exp(-dot(d,d)*23.)*1.35;
  gl_Position=vec4(q,0.,1.);
- gl_PointSize=clamp((6.+f*6.5)/depth,1.7,5.);
+ gl_PointSize=pointScale*clamp((6.+f*6.5)/depth,1.7,5.);
  light=(.45+.53*f)*smoothstep(.0,.21,progress)*(1.-smoothstep(.77,.99,progress));
  }`}
         fragmentShader={`varying float light;void main(){gl_FragColor=vec4(1.,.77,.44,light*(1.-smoothstep(.14,.5,length(gl_PointCoord-.5))));}`}
