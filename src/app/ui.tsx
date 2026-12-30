@@ -27,6 +27,7 @@ import { environment, dayAt } from "./environment";
 import Diagram from "./Diagram";
 import { designs } from "./designs";
 import MemorialHover from "./MemorialHover";
+import RecruiterSwitch from "./RecruiterSwitch";
 import { Burn } from "./burn";
 
 const Renderer = dynamic(() => import("./renderer"), { ssr: false });
@@ -430,9 +431,7 @@ export function Controls() {
               {n}
             </a>
           ))}
-          <a className="recruitLink" href="/recruiter">
-            Recruiter Mode
-          </a>
+          <RecruiterSwitch onToggle={() => set(false)} />
         </nav>
         <div className="tools">
           <button

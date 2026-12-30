@@ -1,0 +1,51 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  color: #f4d29a;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.track {
+  display: flex;
+  align-items: center;
+  width: 38px;
+  height: 22px;
+  padding: 3px;
+  border-radius: 20px;
+  border: 1px solid #e8c695aa;
+  background: #101a2b;
+  transition: background-color 0.2s;
+}
+.track::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--paper);
+  transition:
+    transform 0.2s ease-out,
+    background-color 0.2s;
+}
+.toggle[aria-checked="true"] .track {
+  background: #e8c695;
+}
+.toggle[aria-checked="true"] .track::after {
+  background: var(--ink);
+  transform: translateX(16px);
+}
+.toggle:hover .track {
+  border-color: var(--paper);
+}
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .track::after {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .track::after {
+    background: ButtonText !important;
+  }
+}

@@ -1,3 +1,6 @@
+import RecruiterSwitch from "../RecruiterSwitch";
+import Elevation from "../MemorialElevation";
+import { Download, Mail } from "lucide-react";
 import Link from "next/link";
 import {
   contact,
@@ -21,11 +24,14 @@ function Contact() {
   return (
     <div className={s.links}>
       <a href={contact.resume} download>
-        Download Résumé ↓
+        <Download size={16} aria-hidden="true" /> Download Résumé
       </a>
       <a href={contact.github}>GitHub ↗</a>
       <a href={contact.linkedin}>LinkedIn ↗</a>
-      <a href={"mailto:" + contact.email}>{contact.email}</a>
+      <a href={"mailto:" + contact.email}>
+        <Mail size={16} aria-hidden="true" />
+        {contact.email}
+      </a>
     </div>
   );
 }
@@ -33,17 +39,25 @@ export default function Recruiter() {
   return (
     <main className={s.resume}>
       <div className={s.mast}>
-        <Link prefetch={false} href="/">
-          ← Cinematic Portfolio
-        </Link>
+        <RecruiterSwitch enabled />
         <Assistant inline />
       </div>
       <div className={s.intro}>
         <div>
           <h1>{profile.name}</h1>
-          <p>{profile.role}</p>
+          <p className={s.role}>{profile.role}</p>
+          <p className={s.summary}>{profile.summary}</p>
         </div>
-        <p>{profile.summary}</p>
+        <svg
+          className={s.engraving}
+          viewBox="224 12 618 326"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          aria-hidden="true"
+        >
+          <Elevation />
+        </svg>
       </div>
       <Contact />
       <div className={s.chapter}>
@@ -57,7 +71,6 @@ export default function Recruiter() {
               <p className={s.gold}>{e.result}</p>
             </div>
           ))}
-          <p>{profile.gate}</p>
         </div>
       </div>
       {["Experience", "Leadership"].map((label, i) => (
@@ -128,8 +141,9 @@ export default function Recruiter() {
         </div>
       </div>
       <div className={s.chapter}>
-        <h2 id="recognition">Recognition</h2>
+        <h2 id="recognition">Achievements &amp; recognition</h2>
         <ul>
+          <li className={s.ranks}>{profile.gate}</li>
           {honours.map((h) => (
             <li key={h}>{h}</li>
           ))}

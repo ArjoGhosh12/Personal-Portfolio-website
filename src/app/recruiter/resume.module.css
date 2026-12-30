@@ -1,4 +1,5 @@
 .resume {
+  counter-reset: chapter;
   width: min(1120px, 90%);
   margin: 0 auto;
   padding: 36px 0 72px;
@@ -22,12 +23,23 @@
   font-size: 14px;
 }
 .mast {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 3px double #e8c69555;
   padding-bottom: 20px;
 }
 .intro {
   padding: 54px 0 28px;
-  align-items: flex-end;
+}
+.engraving {
+  width: 38%;
+  flex: none;
+  color: #dab888;
+}
+.engraving [data-guide] {
+  opacity: 0.32;
+  stroke-dasharray: 7 5;
+}
+.engraving [data-outline] {
+  stroke-width: 2;
 }
 .resume h1,
 .resume h2,
@@ -44,13 +56,57 @@
 .resume h1 {
   font-size: clamp(54px, 7vw, 90px);
 }
-.intro > div p {
+.role {
   color: var(--gold);
   font-size: clamp(16px, 1.6vw, 20px);
   margin-top: 6px;
 }
-.intro > p {
-  max-width: 45ch;
+.summary {
+  max-width: 60ch;
+  margin-top: 18px;
+  color: inherit;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+@media screen {
+  .links a[download] {
+    padding: 10px 16px;
+    background: var(--gold);
+    color: #101a2b;
+    border-radius: 4px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .links a[download]:hover {
+    background: var(--paper);
+  }
+  .chapter {
+    counter-increment: chapter;
+  }
+  .resume h2::before {
+    content: counter(chapter, decimal-leading-zero);
+    display: block;
+    width: 72px;
+    margin-bottom: 10px;
+    background: linear-gradient(#e8c69588, #e8c69588) right center/44px 1px
+      no-repeat;
+    font: 12px/1.2 var(--font-geist-mono);
+    letter-spacing: 0.08em;
+  }
+  .resume li::marker,
+  .ranks {
+    color: var(--gold);
+  }
+  .resume dl div + div {
+    border-top: 1px solid #ffffff12;
+    padding-top: 10px;
+  }
+  .back {
+    display: inline-block;
+  }
 }
 .links {
   justify-content: flex-start;
@@ -154,12 +210,15 @@
 .back {
   margin-top: 28px;
 }
-@media (max-width: 850px) {
+@media screen and (max-width: 850px) {
+  .engraving {
+    display: none;
+  }
   .intro {
     display: block;
     padding-top: 32px;
   }
-  .intro > p {
+  .summary {
     max-width: none;
     margin-top: 22px;
   }
@@ -196,7 +255,7 @@
   }
 }
 @media print {
-  :global(body:has(.resume)) {
+  :global(body):has(.resume) {
     background: white;
     color: #111;
   }
@@ -227,6 +286,8 @@
   .resume h3 {
     font-size: 12pt;
   }
+  .engraving,
+  .links svg,
   .mast,
   .back,
   .resume details,
@@ -236,7 +297,7 @@
   .intro {
     padding: 0 0 10pt;
   }
-  .intro > p {
+  .summary {
     margin-top: 5pt;
     max-width: none;
   }
@@ -258,7 +319,11 @@
   .resume .entry time,
   .links {
     font-size: 10pt;
-    margin: 3pt 0;
+    line-height: 1.3;
+    margin: 2pt 0;
+  }
+  .resume li {
+    margin-bottom: 4pt;
   }
   .resume article + article {
     padding-top: 5pt;
