@@ -15,7 +15,7 @@ const suggestions = [
   "Explain the architecture of FloodWatch.",
   "What AI/ML projects has Arjo developed?",
   "What professional experience does Arjo have?",
-  "How does Orion work?",
+  "How does the Orion desktop assistant work?",
   "Explain the computer vision pipeline in VisionDrive.",
   "What is StudyPal?",
   "What makes the In-Car Copilot ambiguity-aware?",
@@ -163,7 +163,7 @@ export default function Chat({
           ...previous,
           {
             question: q,
-            error: "Unable to reach Ask Arjo AI. Please try again.",
+            error: "Unable to reach Orion AI. Please try again.",
           },
         ]);
     } finally {
@@ -187,7 +187,7 @@ export default function Chat({
     >
       <div className={styles.top}>
         <div>
-          <strong id="askTitle">Ask Arjo AI</strong>
+          <strong id="askTitle">Orion AI</strong>
           <p>Explore my work through conversation.</p>
         </div>
         <button aria-label="Minimize" onClick={() => dismiss("minimized")}>
@@ -202,7 +202,7 @@ export default function Chat({
       </div>
       <div ref={log} className={styles.log} role="log" aria-live="polite">
         <p>
-          Welcome. I’m Arjo’s AI portfolio assistant. Explore his academic
+          Welcome. I’m Orion AI, Arjo’s portfolio assistant. Explore his academic
           journey, technical experience, engineering projects and research
           interests through conversation.
         </p>
@@ -219,7 +219,7 @@ export default function Chat({
           <div className={styles.turn} key={i}>
             <b>You</b>
             <p>{turn.question}</p>
-            <b>Ask Arjo AI</b>
+            <b>Orion AI</b>
             {turn.answer ? (
               <Prose text={turn.answer} />
             ) : (

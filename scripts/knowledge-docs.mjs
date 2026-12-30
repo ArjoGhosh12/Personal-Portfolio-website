@@ -72,7 +72,7 @@ await doc(
   "faq",
   "Frequently asked questions",
   [
-    "Who is Ask Arjo AI? An AI portfolio assistant for Arjo Ghosh, a software developer and postgraduate student.",
+    "Who is Orion AI? Orion AI is the portfolio chatbot for Arjo Ghosh, a software developer and postgraduate student. It answers questions about his work. The Orion Windows desktop assistant is a separate project.",
     "Which projects use machine learning? " +
       projects.map((p) => p.name + " (" + p.stack + ")").join(". "),
     "Where can visitors find the work? The project repositories are linked from Selected Projects and the recruiter page.",

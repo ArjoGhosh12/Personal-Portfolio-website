@@ -154,6 +154,9 @@ export class JsonVectorStore implements VectorStore {
           : question,
       ),
     );
+    if (/^(?:(?:who|what) (?:is orion ai|are you)|orion ai)[?.! ]*$/i.test(question.trim())) {
+      return this.index.chunks.filter((c) => c.documentId === "faq").slice(0, limit);
+    }
     const named = this.index.documents.filter(
       (d) =>
         d.category === "project" &&

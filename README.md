@@ -90,7 +90,7 @@ The installed Fiber version emits a Three.Clock deprecation warning. ESLint 9.39
 
 ## Portfolio features
 
-Open [the cinematic home page](http://localhost:3000/) for the Memorial or [Recruiter Mode](http://localhost:3000/recruiter) for the server-rendered résumé. Both have an Ask Arjo AI button. The default route still owns every Three.js import. The root layout supplies fonts, metadata and global styles. Recruiter Mode uses ordinary HTML, print CSS, links with prefetch disabled for the return trip, and small client components for the optional diagrams and assistant. Use the browser print command to save the editorial version or Download Résumé to get the original PDF.
+Open [the cinematic home page](http://localhost:3000/) for the Memorial or [Recruiter Mode](http://localhost:3000/recruiter) for the server-rendered résumé. Both have an Ask Orion AI button. The default route still owns every Three.js import. The root layout supplies fonts, metadata and global styles. Recruiter Mode uses ordinary HTML, print CSS, links with prefetch disabled for the return trip, and small client components for the optional diagrams and assistant. Use the browser print command to save the editorial version or Download Résumé to get the original PDF.
 
 ### Architectural reveal
 
@@ -98,7 +98,7 @@ After the original paper burn, hover over the Memorial to draw the elevation. Th
 
 The inline SVG uses a 980 by 656 tracing of the original 2450 by 1640 Memorial photo. [Projection](src/app/projection.ts) inverts the opening shader coordinates including its mobile breakpoint and smoothed mouse displacement. The overlay follows the same camera movement as the photo. Animated water is not part of the rigid elevation. A GSAP context controls the mask, DrawSVG outlines, secondary details and fade-in. The effect cleans up on exit and creates no rendering context. [Diagram](src/app/Diagram.tsx) uses the same [DrawSVG helper](src/app/drawing.ts) inside Behind the Build and the recruiter project disclosures. Parallel columns denote separate branches. [Designs](src/app/designs.ts) contains the five pipelines and implementation notes. Diagrams load the plugin on demand and remain legible with motion disabled.
 
-### Ask Arjo AI
+### Orion AI
 
 The [launcher](src/app/Assistant.tsx) loads [Chat](src/app/Chat.tsx) on first click. No AI request is made until a question is submitted, including via a suggestion. The native dialog supports keyboard focus, Escape to minimize, clear, stop and close. Minimize retains the conversation in memory. Close unmounts it. The interface keeps up to 20 turns and sends at most four preceding questions. The service does not save conversations. Selected questions go to Groq and, when using an OpenAI index, the contextualized query also goes to OpenAI. Do not submit private details.
 
@@ -127,7 +127,7 @@ npm run knowledge:test
 
 The default build uses the official OpenAI SDK and `text-embedding-3-small`. The builder reads the actual response dimension, hashes titles and text, preserves whole paragraphs and targets up to about 2,100 characters per chunk. It carries over a short trailing paragraph where it fits. Short topics stay separate. Batches contain up to 32 inputs. Unchanged vectors are reused for the same model. Validation checks dimensions, finite nonzero vectors, unique IDs, references, hashes and agreement with the Markdown. Successful builds use an atomic rename. Failed builds leave the last valid index intact. Normal Next builds never call an embedding API.
 
-**Current index** uses the local `portfolio-tfidf-v1` provider because OpenAI returned `credit_balance_exhausted`. Run `npm run knowledge:build -- --local` to reproduce it without paid embeddings. It has 14 documents, 14 chunks and 749 vocabulary dimensions. This lexical model uses term frequency, inverse document frequency and query aliases. It can miss paraphrases. It does not reproduce OpenAI semantic embeddings. The running API selects the query encoder from the index. Groq still generates real answers. To switch to semantic search, restore OpenAI credit and run the default build, validate and test before committing the new index. Set `OPENAI_API_KEY` in the test process environment for live semantic retrieval tests. Otherwise those cases are skipped. Recalibrate on real questions after switching providers.
+**Current index** uses the local `portfolio-tfidf-v1` provider because OpenAI returned `credit_balance_exhausted`. Run `npm run knowledge:build -- --local` to reproduce it without paid embeddings. It has 14 documents, 14 chunks and 750 vocabulary dimensions. This lexical model uses term frequency, inverse document frequency and query aliases. It can miss paraphrases. It does not reproduce OpenAI semantic embeddings. The running API selects the query encoder from the index. Groq still generates real answers. To switch to semantic search, restore OpenAI credit and run the default build, validate and test before committing the new index. Set `OPENAI_API_KEY` in the test process environment for live semantic retrieval tests. Otherwise those cases are skipped. Recalibrate on real questions after switching providers.
 
 [JsonVectorStore](src/server/knowledge/core.ts) computes cosine similarity with additional title, keyword and project-name weights. It discards low scores, duplicate documents and weak matches relative to the best result. The local cutoff is 0.125 and requires positive similarity. The OpenAI thresholds are initial estimates pending funded tests. To add another embedding provider, implement batch and query encoding in [embeddings.ts](src/server/knowledge/embeddings.ts), give it a distinct model ID and regenerate the index. To use pgvector, Qdrant or Pinecone, implement `VectorStore.search`, upsert the same public chunks using stable IDs, enforce the model and dimension on ingestion and replace the store in [answer.ts](src/server/knowledge/answer.ts). Keep personal conversations in a separate authenticated service with per-user isolation, deletion and retention controls if persistence is ever added.
 
@@ -157,7 +157,7 @@ npm run build
 git add .env.example .gitignore README.md next.config.ts package.json package-lock.json tsconfig.json knowledge-base scripts/*.mjs src/app src/server/knowledge
 git diff --cached --stat
 git diff --cached --check
-git commit -m "Add Memorial elevation, Ask Arjo retrieval and recruiter résumé"
+git commit -m "Add Memorial elevation, Orion AI retrieval and recruiter résumé"
 git push origin main
 ```
 

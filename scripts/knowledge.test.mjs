@@ -51,6 +51,7 @@ const entries = [
   ["professional experience", "experience"],
   ["programming skills", "skills"],
   ["Explain the architecture of FloodWatch", "projects/floodwatch"],
+  ["Who is Orion AI?", "faq"],
   ["How does Orion work?", "projects/orion"],
   ["Tell me about VisionDrive", "projects/visiondrive"],
   ["What is StudyPal?", "projects/studypal"],

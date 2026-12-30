@@ -77,7 +77,7 @@ export async function handle(
     )
       return failed("The assistant timed out. Please try again.", 504);
     return failed(
-      "Ask Arjo AI is temporarily unavailable. You can still browse the portfolio or download the résumé.",
+      "Orion AI is temporarily unavailable. You can still browse the portfolio or download the résumé.",
       503,
     );
   }
